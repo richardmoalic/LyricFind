@@ -1,0 +1,13 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  ci:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: richardmoalic/ci-gates/.github/workflows/pipeline-noncontainer.yml@v1

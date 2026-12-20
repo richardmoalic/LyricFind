@@ -1,0 +1,203 @@
+# PRD — LyricFind: Lyrics Lookup App
+
+| Field | Value |
+|---|---|
+| Status | Draft for review |
+| Version | 1.0 |
+| Date | 2026-12-20 |
+| Target Release | v1.0.0 |
+| How & Why (decisions) | [`.agent/decisions/`](../.agent/decisions/) |
+
+LyricFind is a single-page web app for looking up song lyrics. A user types an
+artist or song, picks a suggestion from the Deezer-backed `/suggest` endpoint
+(artist, title, album cover, duration, 30s preview), then fetches the lyrics via
+`/v1/{artist}/{title}`. Loading, success, and specific error states are
+first-class. Built in TypeScript with React + Vite, tested with Vitest and
+Playwright, delivered through the `ci-gates` pipeline.
+
+## 1. Problem & Context
+
+Lyric seekers often land on ad-heavy, tracker-laden sites or wade through
+unrelated results. The reference app (`vanilla_js/lyrics_app`) proved a minimal
+two-field lookup, but required exact artist/title knowledge and offered no
+discovery or metadata. LyricFind rebuilds it in TypeScript and adds
+suggestion-first search with Deezer metadata while keeping the direct lookup as
+a fallback.
+
+| Problem | Impact |
+|---|---|
+| Exact artist/title required | Typos → false `No lyrics found`. |
+| No discovery | Users cannot validate a song against a real catalog. |
+| No metadata | No cover art, duration, or preview to confirm the right track. |
+| Fragile error paths | Third-party failures surface as blank or confusing screens. |
+
+## 2. Goals & Success Metrics
+
+### 2.1 Goals
+
+| ID | Goal | Outcome |
+|---|---|---|
+| G1 | Reliable lyrics lookup | Lyrics render for valid artist/title pairs. |
+| G2 | Discoverable search | Suggestions resolve against the Deezer catalog while typing. |
+| G3 | Understandable failures | Every failure mode renders a specific message. |
+| G4 | Maintainable, type-safe code | Strict TypeScript, no `any`, lint/type-check/tests pass. |
+| G5 | Accessible & responsive | Keyboard-operable, labelled, usable from 320 px. |
+
+### 2.2 Success Metrics
+
+| Metric | Target |
+|---|---|
+| Successful lookups / valid searches (common tracks) | ≥ 90% |
+| Failure modes with a specific message | 100% |
+| Crash-free sessions | ≥ 99.9% |
+| Unit + e2e suites green in CI | 100% |
+
+## 3. Functional Requirements
+
+Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (future).
+
+**Search & suggestions**
+- **FR-1 (M).** Labelled Artist and Song text inputs plus a Search submit
+  button; controlled components; Enter submits; valid submit clears both fields.
+- **FR-2 (M).** Invalid submit (either field empty/whitespace after trim) is
+  ignored; previous result is preserved.
+- **FR-3 (M).** Debounced (≈250 ms) calls to `/suggest/{term}` render a
+  suggestion dropdown (artist, title, cover, duration); selecting one prefills
+  Artist and Song. Dropdown is keyboard-navigable (arrows/Enter/Escape).
+- **FR-4 (S).** Direct two-field search works without suggestions as a fallback.
+
+**Lyrics lookup & states**
+- **FR-5 (M).** Query key `["trackLyrics", artist, song]`; enabled only when both
+  are non-empty; `retry: false`; URL segments `encodeURIComponent`-encoded.
+- **FR-6 (M).** Pending → spinner with `Loading...`.
+- **FR-7 (M).** Success → `Artist: <artist>`, `Track: <song>`, and lyrics body
+  (line breaks preserved), plus cover art if available.
+- **FR-8 (M).** Errors → `Oops something went wrong!` plus: 404 `No lyrics
+  found`, 500 `Internal Server Error`, missing `lyrics` `Data is missing`,
+  other non-OK/network `Failed to fetch lyrics`.
+- **FR-9 (M).** Idle on first load: heading + empty form only.
+- **FR-10 (S).** Successful results cached by query key; repeat search is a
+  cache hit.
+
+## 4. Non-Goals / Out of Scope
+
+- Streaming, playback beyond the 30s Deezer preview, or lyric/audio sync.
+- Accounts, auth, favorites, history, or personalization.
+- User-submitted lyrics, editing, or moderation.
+- Backend/proxy, API keys, SSR/prerendering, deep-linkable result URLs.
+- Multi-language UI or translated lyrics.
+
+## 5. UX & UI
+
+- **Layout:** centered root (max 1280 px); search card (max 400 px, white on
+  `#f5f5f5`, 10 px radius, soft shadow); blue `#007bff` button/`#0056b3` hover.
+- **States:** Idle (form) → Suggesting (dropdown) → Loading (spinner) →
+  Success (metadata + lyrics) → Error (specific message).
+- **Accessibility:** associated labels, visible focus, `role="status"` on the
+  loader, `role="alert"` on errors, h1/h2 hierarchy, WCAG 2.1 AA contrast,
+  usable at 320 px without horizontal scroll.
+
+## 6. Technical Architecture
+
+### 6.1 Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript (strict) |
+| UI | React ^19.0.0 |
+| Build/dev | Vite ^8.0.0 (alias `@` → `src`) |
+| Server state | TanStack Query ^5.66.0 |
+| Errors | `react-error-boundary` ^5.0.0 |
+| Styling | CSS Modules + global `index.css` |
+| Unit/component tests | Vitest ^5.1.2 + Testing Library + jest-dom |
+| E2E tests | Playwright (latest) |
+| Package manager | pnpm ^12.0.0 |
+| Lint | ESLint ^9.19.0 flat config |
+| CI/CD | `ci-gates` non-container pipeline (ADR-0001) |
+
+### 6.2 Tool Versioning
+
+Three layers, one source of truth each (ADR-0006):
+
+| Layer | Examples | Source of truth |
+|---|---|---|
+| Runtime/CLI substrate | Node, pnpm, mise | LyricFind `mise.toml` + `mise.lock` |
+| CI/security scanners | gitleaks, trivy, syft, actionlint | `ci-gates` baseline (`mise/ci.toml?ref=v1`) |
+| App dependencies | react, vite, vitest, playwright, eslint | `package.json` + `pnpm-lock.yaml` |
+
+Pin runtimes exactly in `mise.toml` (Renovate bumps), commit `mise.lock`, use
+the committed `bin/mise` wrapper, and never hardcode versions in workflow YAML.
+CI installs with `pnpm install --frozen-lockfile`.
+
+### 6.3 API Contracts
+
+**Suggestions — Deezer-backed (metadata only, no lyrics)**
+```
+GET https://api.lyrics.ovh/suggest/{term}
+→ { "data": [{ "title", "artist": { "name", "picture_big" },
+              "album": { "cover_big" }, "duration", "preview" }] }
+```
+
+**Lyrics**
+```
+GET https://api.lyrics.ovh/v1/{artist}/{title}
+→ { "lyrics": "..." }
+```
+
+`/suggest` returns no lyrics, so `/v1` is required for the lyrics text. Both
+endpoints are public and unauthenticated; parse defensively and map failures per
+FR-8.
+
+### 6.4 Structure
+
+```
+src/
+  main.tsx            # QueryClientProvider + App
+  App.tsx             # search state, layout
+  types.ts            # Search, LyricsResponse, Suggestion
+  utils/handleSearch.ts
+  components/
+    SearchBar/        # inputs + submit
+    Suggestion/       # /suggest dropdown
+    Query/            # /v1 fetch + states
+    LoadingAnimation/
+    ErrorFallback/
+tests/                # Vitest + Testing Library
+playwright/           # e2e specs
+```
+
+## 7. Quality & Testing
+
+- **Unit/component (Vitest):** `handleSearch`, `SearchBar`, `Suggestion`
+  (debounce, prefill, keyboard), `Query` (encoded URL, loading, success,
+  404/500/missing/rejected, recovery), `ErrorFallback`, `LoadingAnimation`.
+- **E2E (Playwright):** home renders; valid search shows lyrics; invalid shows
+  `No lyrics found`; suggestion dropdown prefills; recovery after error.
+- **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
+  `pnpm run build`, `pnpm exec playwright test` all green.
+
+## 8. Release Criteria
+
+- [ ] FR-1 – FR-9 (M) implemented and verified; FR-4/FR-10 (S) done or deferred.
+- [ ] Acceptance criteria met; unit + e2e suites pass.
+- [ ] Type-check, lint, and production build pass.
+- [ ] Accessibility checklist and 320 px mobile smoke test verified.
+- [ ] `ci-gates` non-container pipeline green on `main`.
+
+## 9. Future Enhancements
+
+| Priority | Enhancement |
+|---|---|
+| S | Deep-linkable search URLs (`?artist=…&song=…`). |
+| C | Recent searches/favorites (localStorage). |
+| C | Copy/share lyrics; retry button on transient errors. |
+| C | Multi-provider fallback if lyrics.ovh is unavailable. |
+
+## 10. Related Documents
+
+- ADR-0001 — `ci-gates` adoption
+- ADR-0002 — Reference corrections & file mapping
+- ADR-0003 — Risk register
+- ADR-0004 — Open questions
+- ADR-0005 — Search-suggestion strategy
+- ADR-0006 — Tool versioning strategy

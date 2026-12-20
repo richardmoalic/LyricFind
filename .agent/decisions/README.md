@@ -1,0 +1,23 @@
+# Architecture Decision Records
+
+Authoritative record of accepted architecture and project-convention decisions
+for LyricFind. Read the relevant ADR before implementing a change; do not
+silently contradict an accepted ADR. To change a decision, propose an amendment
+or a superseding ADR first.
+
+## Format
+
+Each record uses: Title, Status (`Proposed` · `Accepted` · `Superseded` ·
+`Deprecated`), Date, Context, Decision, Rationale, Consequences. One file per
+decision: `NNNN-kebab-title.md`.
+
+## Index
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-ci-gates-adoption.md) | Adopt `ci-gates` reusable CI/CD platform | Accepted |
+| [0002](0002-reference-implementation-corrections.md) | Reference implementation corrections and file mapping | Accepted |
+| [0003](0003-risk-register.md) | Risk register | Accepted |
+| [0004](0004-open-questions.md) | Open questions | Open |
+| [0005](0005-search-suggestion-strategy.md) | Search-suggestion strategy — `/suggest` for discovery, `/v1` for lyrics | Accepted |
+| [0006](0006-tool-versioning-strategy.md) | Tool versioning strategy — three layers, one source each | Accepted |

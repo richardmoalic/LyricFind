@@ -1,0 +1,283 @@
+# AGENTS.md — LyricFind
+
+## 1. Project Overview
+
+LyricFind is a single-page web app for looking up song lyrics. A user types an
+artist or song, picks a suggestion from the Deezer-backed `lyrics.ovh` `/suggest`
+endpoint (artist, title, album cover, duration, 30s preview), then fetches the
+lyrics via `/v1/{artist}/{title}`. Idle, suggesting, loading, success, and
+specific error states are first-class.
+
+The TypeScript rebuild of the reference app (`vanilla_js/lyrics_app`) uses
+React + Vite, TanStack Query, pnpm, Vitest, and Playwright, and delivers through
+the `ci-gates` non-container pipeline.
+
+### Core principles
+
+| Principle | Meaning |
+|---|---|
+| One source of tool truth | Runtime/CLI versions in `mise.toml` + `mise.lock`; app dependencies in `package.json` + `pnpm-lock.yaml`; CI scanners from the `ci-gates` baseline. |
+| Conventional commits | Commit messages validated by cocogitto (`cog.toml`) and enforced by the lefthook commit-msg hook. |
+| Explicit states | Every async path (idle, suggesting, loading, success, error) renders a specific, tested UI. |
+| Type-safe by default | Strict TypeScript; no `any`; explicit types for props, API responses, and state. |
+| Small focused changes | No unrelated refactoring; preserve behavior unless asked. |
+| Accessible and responsive | Labelled controls, keyboard-operable widgets, usable from 320 px. |
+| Real gates, not warnings | Blocking checks fail deterministically; never weaken a gate to make a build pass. |
+
+## Scope (read before proposing any feature)
+
+**In scope:** two-field lyrics lookup, suggestion search with Deezer metadata,
+loading and specific error states, caching, unit/component tests, and e2e tests.
+Full scope: [`docs/PRD.md`](docs/PRD.md) §3–4.
+
+**Out of scope** (v1): streaming or playback beyond the 30s preview, accounts,
+auth, favorites, history, user-submitted lyrics, backend/proxy, SSR or
+deep-linkable result URLs, multi-language UI, translated lyrics.
+
+If a request falls out of scope, stop and confirm before implementing.
+
+## Architecture Decision Records
+
+ADRs in [`.agent/decisions/`](.agent/decisions/) are authoritative for accepted
+architecture and project-convention decisions. Read the relevant ADR before
+changing a subsystem; do not silently contradict one. To change a decision,
+propose an amendment or a superseding ADR first.
+
+| ADR | Decision |
+|---|---|
+| 0001 | Adopt the `ci-gates` reusable CI/CD platform (non-container pipeline) |
+| 0002 | Reference implementation corrections and file mapping |
+| 0003 | Risk register |
+| 0004 | Open questions (working defaults recorded) |
+| 0005 | Search-suggestion strategy — `/suggest` for discovery, `/v1` for lyrics |
+| 0006 | Tool versioning strategy — three layers, one source each |
+
+---
+
+## 2. Technology Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript (strict) |
+| UI | React 19 |
+| Build/dev | Vite 8 (alias `@` → `src`) |
+| Server state | TanStack Query v5 (`["trackLyrics", artist, song]`) |
+| Errors | `react-error-boundary` |
+| Styling | CSS Modules + global `index.css` |
+| Unit/component tests | Vitest + Testing Library + jest-dom |
+| E2E tests | Playwright |
+| Package manager | pnpm 12 |
+| Lint | ESLint 9 flat config |
+| Tool substrate | `mise` via a committed `bin/mise` wrapper (ADR-0006) |
+| CI/CD | `ci-gates` non-container pipeline (ADR-0001) |
+
+Related ADRs: 0001, 0002, 0006.
+
+---
+
+## 3. Architecture
+
+### Data flow
+
+```text
+user types artist / song
+  -> debounced GET /suggest/{term}  (Deezer metadata, no lyrics)
+     -> suggestion dropdown -> selection prefills Artist and Song
+  -> submit -> GET /v1/{artist}/{title}  (lyrics text only)
+     -> loading spinner -> lyrics + metadata | specific error fallback
+```
+
+Both endpoints are public and unauthenticated. `/suggest` returns metadata and a
+preview only; `/v1` remains the sole lyrics source (ADR-0005).
+
+### Repository layout (planned)
+
+```text
+src/main.tsx               # QueryClientProvider + App
+src/App.tsx                # search state and layout
+src/types.ts               # Search, LyricsResponse, Suggestion
+src/utils/handleSearch.ts  # trim + validation
+src/components/SearchBar/  # labelled inputs + submit
+src/components/Suggestion/ # /suggest dropdown
+src/components/Query/      # /v1 fetch and states
+src/components/LoadingAnimation/
+src/components/ErrorFallback/
+tests/                     # Vitest + Testing Library
+playwright/                # e2e specs
+docs/PRD.md                # product requirements and scope
+.agent/decisions/          # ADRs (authoritative)
+.agent/branches/           # branch task lists and history snapshots
+```
+
+Related ADRs: 0002, 0005.
+
+---
+
+## 4. Global Engineering Rules
+
+These rules are mandatory.
+
+1. **One source of tool truth.** Never hardcode tool versions in workflows or
+   scripts; update the manifest and lockfile together.
+2. **Pin everything immutable.** Dependencies exact or lockfile-pinned; CI
+   actions full-SHA with comments; no floating tags.
+3. **No unverified remote execution.** No `curl | sh` / `wget | sh`; tools come
+   from `mise` or the package manager.
+4. **Type safety.** Strict TypeScript; no `any`; no `@ts-ignore` without a
+   written justification.
+5. **URL encoding.** `encodeURIComponent` every user-supplied URL path segment
+   (ADR-0002).
+6. **Plain-text rendering.** Render API strings as text; never
+   `dangerouslySetInnerHTML`.
+7. **Trim and validate input.** Trim before emptiness checks; an invalid submit
+   preserves the previous result.
+8. **Deterministic gates.** Blocking checks fail on violation; never downgrade
+   to warn-only to unblock.
+9. **Small, focused changes.** No unrelated refactoring; preserve behavior
+   unless asked.
+10. **Never weaken tests or security to make a build pass.**
+
+Related ADRs: 0002, 0003, 0005, 0006.
+
+---
+
+## 5. Security Requirements
+
+- No secrets or API keys in the client; both endpoints are public and require
+  no credentials.
+- Encode user input into URL path segments with `encodeURIComponent`.
+- Render lyrics and metadata as plain text; no HTML injection.
+- Ignore `.env` files (except `.env.example`); never commit secrets.
+- `gitleaks` scans staged changes in the local pre-commit hook; the `ci-gates`
+  secret-scan gate scans history in CI.
+- Treat `/suggest` and `/v1` responses as untrusted; parse defensively and map
+  failures to specific error messages.
+
+Related ADRs: 0003, 0005.
+
+---
+
+## 6. Testing Requirements
+
+Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
+§7.
+
+- **Unit/component (Vitest):** `handleSearch`, `SearchBar`, `Suggestion`
+  (debounce, prefill, keyboard navigation), `Query` (encoded URL, loading,
+  success, 404/500/missing/rejected, recovery), `ErrorFallback`,
+  `LoadingAnimation`.
+- **E2E (Playwright):** home renders; valid search shows lyrics; invalid search
+  shows `No lyrics found`; suggestion dropdown prefills; recovery after error.
+- Mock `fetch` in unit tests; intercept API routes in e2e tests so runs are
+  deterministic. No real network calls in tests.
+- Use a fresh `QueryClient` per test with retries disabled.
+- Prefer accessible queries (`getByLabelText`, `getByRole`) over test IDs.
+- Add a regression test for every bug fix where practical.
+
+**Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
+`pnpm run build`, and `pnpm exec playwright test` must pass.
+
+Related ADRs: 0002, 0005.
+
+---
+
+## 7. Developer Commands
+
+Application commands (once the runtime scaffold lands):
+
+```bash
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run build
+pnpm run lint
+pnpm test -- --run
+pnpm run test:coverage
+pnpm exec playwright test
+```
+
+Local checks and hooks:
+
+```bash
+lefthook install                              # install git hooks
+lefthook run pre-commit                       # run pre-commit checks manually
+typos --config _typos.toml                    # spell-check the repository
+cog verify --file .git/COMMIT_EDITMSG         # validate a commit message
+```
+
+Tool substrate (ADR-0006; once bootstrapped):
+
+```bash
+./bin/mise install --locked
+./bin/mise lock
+./bin/mise run ci:build
+./bin/mise run ci:test
+./bin/mise run ci:lint
+```
+
+---
+
+## 8. Git and Commit Conventions
+
+- **Trunk-based:** short-lived branches from `main` named `<type>/<kebab-slug>`
+  (for example `chore/bootstrap-config`, `feat/search-suggestions`).
+- **Conventional Commits** enforced by cocogitto (`cog.toml`): `build`, `chore`,
+  `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `style`, `test`, `security`.
+- **Signed commits:** SSH commit signing is enabled; do not disable it.
+- **Hooks (lefthook):** pre-commit runs `gitleaks` and `typos` on staged files;
+  commit-msg runs `cog verify`. Once `mise` is bootstrapped, hooks delegate to
+  `./bin/mise run <task>` so lefthook only routes git events (ADR-0006).
+- **Spelling:** `typos --config _typos.toml`; project vocabulary lives in
+  `_typos.toml`.
+- **Branch task list:** create `.agent/branches/<branch-slug>.md` when a branch
+  is created (slashes become hyphens), with Scope, Tasks, Checks, Follow-ups,
+  and History snapshot.
+- **Changes reach `main` through pull requests** once branch protection is
+  configured.
+
+---
+
+## 9. Planning
+
+Planning state lives in the repository, not only in the conversation.
+
+| Artifact | Location | Contents |
+|---|---|---|
+| Branch task list | `.agent/branches/<branch-slug>.md` | Scope, task checklist, checks, history snapshot |
+| ADRs | `.agent/decisions/NNNN-*.md` | Accepted decisions (how and why) |
+| Product scope | [`docs/PRD.md`](docs/PRD.md) | Requirements, metrics, non-goals |
+
+Create a branch task list only when the branch is created, and refresh the
+history snapshot at start, hand-off, and before merge. Planning artifacts do not
+replace tests, ADRs, or documentation.
+
+---
+
+## 10. Documentation Index
+
+Before modifying a subsystem, read its relevant documentation.
+
+| Document | Purpose |
+|---|---|
+| [`docs/PRD.md`](docs/PRD.md) | Product scope: problem, goals/metrics, requirements, non-goals. |
+| [`.agent/decisions/`](.agent/decisions/) | Authoritative ADRs (how and why). |
+| [`.agent/branches/`](.agent/branches/) | Branch-scoped task lists and history snapshots. |
+| `AGENTS.md` | This operating guide. |
+
+---
+
+## 11. Instructions for AI Coding Agents
+
+Before making changes: (1) read this file; (2) identify the subsystem; (3) read
+its guidelines and ADRs; (4) inspect the existing implementation; (5) preserve
+established architecture and naming.
+
+While implementing: prefer small focused changes; avoid unnecessary
+dependencies; no unrelated refactoring; preserve existing functionality unless
+asked; explain important architectural decisions; add tests for new behavior;
+preserve accessibility; never weaken security or a gate to make a test pass.
+
+After implementation: run relevant tests and linting; report changed files;
+report tests executed and remaining limitations.
+
+If a requirement conflicts with a constraint, stop and explain the conflict
+rather than silently violating the architecture.

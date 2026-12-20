@@ -1,0 +1,17 @@
+# Lefthook — git hooks for this repository.
+# Install hooks: lefthook install
+# Run manually:  lefthook run pre-commit
+# Bootstrap note: check commands run the tools directly. Migrate them to
+# `./bin/mise run <task>` once the mise tool substrate is bootstrapped
+# (ADR-0006); lefthook should only route git events.
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks git --staged --no-banner --redact
+    typos:
+      run: typos --config _typos.toml {staged_files}
+commit-msg:
+  commands:
+    cog-verify:
+      run: cog verify --file {1}

@@ -1,0 +1,32 @@
+.result {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.cover {
+  width: 160px;
+  height: 160px;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.result h2 {
+  margin: 0.25rem 0;
+  font-size: 1.25rem;
+}
+
+.lyrics {
+  margin: 1rem 0 0;
+  color: #1f2933;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

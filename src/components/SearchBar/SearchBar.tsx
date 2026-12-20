@@ -1,0 +1,199 @@
+import {
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import Suggestion from "@/components/Suggestion/Suggestion";
+import { useSuggestions } from "@/components/Suggestion/useSuggestions";
+import { handleSearch } from "@/utils/handleSearch";
+import type { Suggestion as SuggestionItem } from "@/types";
+import styles from "@/components/SearchBar/SearchBar.module.css";
+
+type ActiveField = "artist" | "song" | null;
+
+interface SearchBarProps {
+  onSearch: (artist: string, song: string, cover?: string | null) => void;
+}
+
+function SearchBar({ onSearch }: SearchBarProps) {
+  const [artist, setArtist] = useState("");
+  const [song, setSong] = useState("");
+  const [activeField, setActiveField] = useState<ActiveField>(null);
+  const [selectedCover, setSelectedCover] = useState<string | null>(null);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const [dismissed, setDismissed] = useState(false);
+
+  const term =
+    activeField === "artist" ? artist : activeField === "song" ? song : "";
+  const suggestions = useSuggestions(term);
+  const showSuggestions =
+    !dismissed && activeField !== null && suggestions.length > 0;
+
+  const clearHighlight = () => {
+    setHighlightedIndex(-1);
+    setDismissed(false);
+  };
+
+  const handleArtistChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setArtist(event.target.value);
+    setActiveField("artist");
+    setSelectedCover(null);
+    clearHighlight();
+  };
+
+  const handleSongChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setSong(event.target.value);
+    setActiveField("song");
+    setSelectedCover(null);
+    clearHighlight();
+  };
+
+  const handleFocus = (field: Exclude<ActiveField, null>) => () => {
+    setActiveField(field);
+    setHighlightedIndex(-1);
+    setDismissed(false);
+  };
+
+  const handleSelect = (suggestion: SuggestionItem) => {
+    setArtist(suggestion.artist);
+    setSong(suggestion.title);
+    setSelectedCover(suggestion.cover);
+    setActiveField(null);
+    setHighlightedIndex(-1);
+    setDismissed(false);
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const next = handleSearch(artist, song);
+    if (!next) {
+      return;
+    }
+
+    onSearch(next.artist, next.song, selectedCover);
+    setArtist("");
+    setSong("");
+    setSelectedCover(null);
+    setActiveField(null);
+    setHighlightedIndex(-1);
+    setDismissed(false);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Escape") {
+      if (suggestions.length > 0) {
+        event.preventDefault();
+        setDismissed(true);
+        setHighlightedIndex(-1);
+      }
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      if (suggestions.length === 0) {
+        return;
+      }
+      event.preventDefault();
+      if (dismissed) {
+        setDismissed(false);
+        setHighlightedIndex(0);
+      } else {
+        setHighlightedIndex(
+          (current) => (current + 1) % suggestions.length,
+        );
+      }
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      if (suggestions.length === 0) {
+        return;
+      }
+      event.preventDefault();
+      if (dismissed) {
+        setDismissed(false);
+        setHighlightedIndex(suggestions.length - 1);
+      } else {
+        setHighlightedIndex((current) =>
+          current <= 0 ? suggestions.length - 1 : current - 1,
+        );
+      }
+      return;
+    }
+
+    if (
+      event.key === "Enter" &&
+      showSuggestions &&
+      highlightedIndex >= 0 &&
+      highlightedIndex < suggestions.length
+    ) {
+      event.preventDefault();
+      const suggestion = suggestions[highlightedIndex];
+      if (suggestion) {
+        handleSelect(suggestion);
+      }
+    }
+  };
+
+  const comboboxProps = (field: Exclude<ActiveField, null>) => {
+    const expanded = showSuggestions && activeField === field;
+    return {
+      role: "combobox" as const,
+      "aria-autocomplete": "list" as const,
+      "aria-expanded": expanded,
+      ...(expanded
+        ? {
+            "aria-controls": "suggestion-list",
+            "aria-activedescendant":
+              highlightedIndex >= 0 && highlightedIndex < suggestions.length
+                ? `suggestion-option-${highlightedIndex}`
+                : undefined,
+          }
+        : {}),
+    };
+  };
+
+  return (
+    <div className={styles.searchContainer}>
+      <form className={styles.searchForm} onSubmit={handleSubmit}>
+        <label htmlFor="artist-name">Artist name</label>
+        <input
+          id="artist-name"
+          name="artist-name"
+          type="text"
+          placeholder="michael jackson"
+          value={artist}
+          onChange={handleArtistChange}
+          onFocus={handleFocus("artist")}
+          onKeyDown={handleKeyDown}
+          {...comboboxProps("artist")}
+        />
+        <label htmlFor="song-name">Song name</label>
+        <input
+          id="song-name"
+          name="song-name"
+          type="text"
+          placeholder="thriller"
+          value={song}
+          onChange={handleSongChange}
+          onFocus={handleFocus("song")}
+          onKeyDown={handleKeyDown}
+          {...comboboxProps("song")}
+        />
+        <button type="submit">Search</button>
+      </form>
+      {showSuggestions ? (
+        <Suggestion
+          suggestions={suggestions}
+          highlightedIndex={highlightedIndex}
+          onSelect={handleSelect}
+          onHighlight={setHighlightedIndex}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+export default SearchBar;

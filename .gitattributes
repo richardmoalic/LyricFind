@@ -1,0 +1,6 @@
+# Lockfiles are generated: hide them from language stats but keep diffs reviewable
+pnpm-lock.yaml linguist-generated=true
+mise.lock linguist-generated=true
+
+# Normalize line endings for text files
+* text=auto eol=lf

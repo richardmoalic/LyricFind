@@ -45,5 +45,5 @@ Passing locally:
 - Commits:
   - `55e6b4a` `docs: move PRD into docs and add ADRs`
   - `6d2f33c` `chore: add lefthook, typos, and cocogitto config`
-- Status: docs and config committed; AGENTS.md and branch plan committing
-  next; push pending; no PR opened yet.
+  - `dfefb0b` `docs: add AGENTS.md and bootstrap branch plan`
+- Status: pushed to `origin`; no PR opened yet.

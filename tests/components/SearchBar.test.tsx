@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SearchBar from "@/components/SearchBar/SearchBar";
@@ -106,6 +106,7 @@ describe("SearchBar", () => {
     expect(await screen.findByRole("listbox")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.lyrics.ovh/suggest/Michael",
+      { signal: expect.any(AbortSignal) },
     );
     expect(screen.getByText("Thriller")).toBeInTheDocument();
 
@@ -162,5 +163,114 @@ describe("SearchBar", () => {
 
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("shows an alert when suggestions fail and keeps direct search usable", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+    vi.stubGlobal("fetch", fetchMock);
+    const onSearch = vi.fn();
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={onSearch} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.type(artistInput, "Michael");
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Failed to fetch suggestions");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/song name/i), "Thriller");
+    await user.click(screen.getByRole("button", { name: /^search$/i }));
+    expect(onSearch).toHaveBeenCalledWith("Michael", "Thriller", null);
+  });
+
+  it("clears a suggestion error when a later term succeeds", async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/Michael")) {
+        return Promise.resolve({ ok: false, status: 503 });
+      }
+      return Promise.resolve(jsonResponse(suggestionPayload));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={vi.fn()} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.type(artistInput, "Michael");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Failed to fetch suggestions",
+    );
+
+    await user.clear(artistInput);
+    await user.type(artistInput, "Thriller");
+
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("cancels an in-flight suggestion request when the term changes", async () => {
+    let firstSignal: AbortSignal | undefined;
+    const fetchMock = vi.fn(
+      (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith("/Michael")) {
+          firstSignal = init?.signal ?? undefined;
+          return new Promise<Response>((_, reject) => {
+            init?.signal?.addEventListener("abort", () => {
+              reject(
+                new DOMException("The operation was aborted.", "AbortError"),
+              );
+            });
+          });
+        }
+        return Promise.resolve(jsonResponse({ data: [] }));
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={vi.fn()} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.type(artistInput, "Michael");
+    await waitFor(() => {
+      expect(firstSignal).toBeDefined();
+    });
+    expect(firstSignal?.aborted).toBe(false);
+
+    await user.type(artistInput, " Jackson");
+    await waitFor(() => {
+      expect(firstSignal?.aborted).toBe(true);
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("cancels an in-flight suggestion request when SearchBar unmounts", async () => {
+    let signal: AbortSignal | undefined;
+    const fetchMock = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_, reject) => {
+          signal = init?.signal ?? undefined;
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("The operation was aborted.", "AbortError"));
+          });
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    const { unmount } = renderWithQueryClient(<SearchBar onSearch={vi.fn()} />);
+
+    await user.type(screen.getByLabelText(/artist name/i), "Michael");
+    await waitFor(() => {
+      expect(signal).toBeDefined();
+    });
+    expect(signal?.aborted).toBe(false);
+
+    unmount();
+
+    expect(signal?.aborted).toBe(true);
   });
 });

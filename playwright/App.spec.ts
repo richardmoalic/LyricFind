@@ -128,6 +128,28 @@ test("recovers after an error with a valid search", async ({ page }) => {
   await expect(page.getByText("No lyrics found")).toHaveCount(0);
 });
 
+test("shows a suggestion error alert without blocking direct search", async ({ page }) => {
+  await page.unroute("**/suggest/**");
+  await page.route("**/suggest/**", async (route) => {
+    await route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Service unavailable" }),
+    });
+  });
+
+  await page.getByLabel("Artist name").fill("Michael Jackson");
+  await expect(page.getByRole("alert")).toContainText(
+    "Failed to fetch suggestions",
+  );
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+
+  await page.getByLabel("Song name").fill("Thriller");
+  await page.getByRole("button", { name: "Search" }).click();
+
+  await expect(page.getByText(/It's close to midnight/)).toBeVisible();
+});
+
 test("is usable at 320px without horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.reload();

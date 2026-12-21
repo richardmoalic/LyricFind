@@ -52,6 +52,7 @@ propose an amendment or a superseding ADR first.
 | 0005 | Search-suggestion strategy — `/suggest` for discovery, `/v1` for lyrics |
 | 0006 | Tool versioning strategy — three layers, one source each |
 | 0007 | Centralized API error classification and cancellation-safe handling |
+| 0008 | Suggestion request cancellation and suggestion error state |
 
 ---
 
@@ -82,7 +83,7 @@ Related ADRs: 0001, 0002, 0006.
 
 ```text
 user types artist / song
-  -> debounced GET /suggest/{term}  (Deezer metadata, no lyrics)
+  -> debounced GET /suggest/{term}  (abort stale requests; error alert on failure)
      -> suggestion dropdown -> selection prefills Artist and Song
   -> submit -> GET /v1/{artist}/{title}  (lyrics text only)
      -> loading spinner -> lyrics + metadata | specific error fallback
@@ -100,7 +101,7 @@ src/types.ts               # Search, LyricsResponse, Suggestion
 src/utils/handleSearch.ts  # trim + validation
 src/utils/errors.ts        # API error classification (ADR-0007)
 src/components/SearchBar/  # labelled inputs + submit
-src/components/Suggestion/ # /suggest dropdown
+src/components/Suggestion/ # /suggest dropdown, error alert, cancellation
 src/components/Query/      # /v1 fetch and states
 src/components/LoadingAnimation/
 src/components/ErrorFallback/
@@ -111,7 +112,7 @@ docs/PRD.md                # product requirements and scope
 .agent/branches/           # branch task lists and history snapshots
 ```
 
-Related ADRs: 0002, 0005, 0007.
+Related ADRs: 0002, 0005, 0007, 0008.
 
 ---
 
@@ -167,11 +168,13 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 
 - **Unit/component (Vitest):** `handleSearch`, `errors` (status
   classification, abort detection, message extraction), `SearchBar`,
-  `Suggestion` (debounce, prefill, keyboard navigation), `Query` (encoded URL,
-  loading, success, 404/500/missing/rejected, cancellation, recovery),
-  `ErrorFallback`, `LoadingAnimation`.
+  `Suggestion` (debounce, cancellation, error alert, prefill, keyboard
+  navigation), `Query` (encoded URL, loading, success,
+  404/500/missing/rejected, cancellation, recovery), `ErrorFallback`,
+  `LoadingAnimation`.
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid search
-  shows `No lyrics found`; suggestion dropdown prefills; recovery after error.
+  shows `No lyrics found`; suggestion dropdown prefills; suggestion error alert
+  keeps direct search usable; recovery after error.
 - Mock `fetch` in unit tests; intercept API routes in e2e tests so runs are
   deterministic. No real network calls in tests.
 - Use a fresh `QueryClient` per test with retries disabled.
@@ -181,7 +184,7 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
 `pnpm run build`, and `pnpm exec playwright test` must pass.
 
-Related ADRs: 0002, 0005, 0007.
+Related ADRs: 0002, 0005, 0007, 0008.
 
 ---
 

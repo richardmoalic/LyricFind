@@ -95,6 +95,41 @@ describe("fetchSuggestions", () => {
     );
   });
 
+  it("passes the abort signal to fetch", async () => {
+    const controller = new AbortController();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: [] }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchSuggestions("Thriller", controller.signal);
+
+    expect(fetchMock).toHaveBeenCalledWith(`${SUGGEST_API_URL}Thriller`, {
+      signal: controller.signal,
+    });
+  });
+
+  it("rejects without fetching when the signal is already aborted", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const error = await captureError(
+      fetchSuggestions("Thriller", controller.signal),
+    );
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      kind: "aborted",
+      status: null,
+      retryable: false,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("rejects when the suggestion request fails", async () => {
     vi.stubGlobal(
       "fetch",

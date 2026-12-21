@@ -54,6 +54,7 @@ propose an amendment or a superseding ADR first.
 | 0007 | Centralized API error classification and cancellation-safe handling |
 | 0008 | Suggestion request cancellation and suggestion error state |
 | 0009 | Untrusted image URL scheme validation |
+| 0010 | Error-boundary reset and retry affordance |
 
 ---
 
@@ -104,9 +105,9 @@ src/utils/errors.ts        # API error classification (ADR-0007)
 src/utils/imageUrl.ts      # image URL scheme validation (ADR-0009)
 src/components/SearchBar/  # labelled inputs + submit
 src/components/Suggestion/ # /suggest dropdown, error alert, cancellation
-src/components/Query/      # /v1 fetch and states
+src/components/Query/      # /v1 fetch, states, resettable error boundary (ADR-0010)
 src/components/LoadingAnimation/
-src/components/ErrorFallback/
+src/components/ErrorFallback/ # error message + retry action (ADR-0010)
 tests/                     # Vitest + Testing Library
 playwright/                # e2e specs
 docs/PRD.md                # product requirements and scope
@@ -114,7 +115,7 @@ docs/PRD.md                # product requirements and scope
 .agent/branches/           # branch task lists and history snapshots
 ```
 
-Related ADRs: 0002, 0005, 0007, 0008, 0009.
+Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010.
 
 ---
 
@@ -176,11 +177,12 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
   scheme validation), `SearchBar`, `Suggestion` (debounce, cancellation, error
   alert, image fallback, prefill, keyboard navigation), `Query` (encoded URL,
   loading, success, 404/500/missing/rejected, cancellation, image fallback,
-  recovery), `ErrorFallback`, `LoadingAnimation`.
+  manual retry, recovery), `QueryErrorBoundary` (retry and reset keys),
+  `ErrorFallback` (message + retry action), `LoadingAnimation`.
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid search
   shows `No lyrics found`; suggestion dropdown prefills; suggestion error alert
-  keeps direct search usable; recovery after error; unsafe image URLs are not
-  rendered with intercepted HTTPS image fixtures.
+  keeps direct search usable; recovery after error and manual retry; unsafe
+  image URLs are not rendered with intercepted HTTPS image fixtures.
 - Mock `fetch` in unit tests; intercept API routes in e2e tests so runs are
   deterministic. No real network calls in tests.
 - Use a fresh `QueryClient` per test with retries disabled.
@@ -190,7 +192,7 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
 `pnpm run build`, and `pnpm exec playwright test` must pass.
 
-Related ADRs: 0002, 0005, 0007, 0008, 0009.
+Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010.
 
 ---
 

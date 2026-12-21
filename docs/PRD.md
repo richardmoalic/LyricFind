@@ -82,7 +82,10 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
   for valid `http:`/`https:` URLs.
 - **FR-8 (M).** Errors → `Oops something went wrong!` plus: 404 `No lyrics
   found`, 500 `Internal Server Error`, missing `lyrics` `Data is missing`,
-  other non-OK/network `Failed to fetch lyrics`.
+  other non-OK/network `Failed to fetch lyrics`. Retryable failures show a
+  `Try again` action that manually refetches; non-retryable failures do not.
+  Render errors are caught by a resettable error boundary with `Try again` and
+  reset on a new search.
 - **FR-9 (M).** Idle on first load: heading + empty form only.
 - **FR-10 (S).** Successful results cached by query key; repeat search is a
   cache hit.
@@ -100,7 +103,8 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
 - **Layout:** centered root (max 1280 px); search card (max 400 px, white on
   `#f5f5f5`, 10 px radius, soft shadow); blue `#007bff` button/`#0056b3` hover.
 - **States:** Idle (form) → Suggesting (dropdown / error alert) → Loading
-  (spinner) → Success (metadata + lyrics) → Error (specific message).
+  (spinner) → Success (metadata + lyrics) → Error (specific message; manual
+  `Try again` action when retryable or boundary-caught).
 - **Accessibility:** associated labels, visible focus, `role="status"` on the
   loader, `role="alert"` on errors, h1/h2 hierarchy, WCAG 2.1 AA contrast,
   usable at 320 px without horizontal scroll.
@@ -159,6 +163,9 @@ cancellation errors distinct and raw provider details internal. `/suggest`
 queries forward TanStack Query's `AbortSignal` so stale requests are cancelled
 (ADR-0008). Image metadata from `/suggest` is untrusted; `cover_big` and
 `picture_medium` are validated to `http:`/`https:` URLs before use (ADR-0009).
+Retryable `/v1` errors expose a manual `Try again` action via `refetch`; render
+errors reset through the query error boundary's `resetKeys` on a new search
+(ADR-0010).
 
 ### 6.4 Structure
 
@@ -173,9 +180,9 @@ src/
   components/
     SearchBar/        # inputs + submit
     Suggestion/       # /suggest dropdown, error alert
-    Query/            # /v1 fetch + states
+    Query/            # /v1 fetch + states + resettable error boundary
     LoadingAnimation/
-    ErrorFallback/
+    ErrorFallback/    # error message + retry action
 tests/                # Vitest + Testing Library
 playwright/           # e2e specs
 ```
@@ -186,12 +193,13 @@ playwright/           # e2e specs
   abort detection, message extraction), `imageUrl` (HTTP(S) scheme validation),
   `SearchBar`, `Suggestion` (debounce, cancellation, error alert, image
   fallback, prefill, keyboard), `Query` (encoded URL, loading, success,
-  404/500/missing/rejected, cancellation, image fallback, recovery),
-  `ErrorFallback`, `LoadingAnimation`.
+  404/500/missing/rejected, cancellation, image fallback, manual retry,
+  recovery), `QueryErrorBoundary` (retry and reset keys), `ErrorFallback`
+  (message + retry action), `LoadingAnimation`.
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid shows
   `No lyrics found`; suggestion dropdown prefills; suggestion error alert keeps
-  direct search usable; recovery after error; unsafe image URLs are not
-  rendered.
+  direct search usable; recovery after error and manual retry; unsafe image URLs
+  are not rendered.
 - **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
   `pnpm run build`, `pnpm exec playwright test` all green.
 
@@ -209,7 +217,7 @@ playwright/           # e2e specs
 |---|---|
 | S | Deep-linkable search URLs (`?artist=…&song=…`). |
 | C | Recent searches/favorites (localStorage). |
-| C | Copy/share lyrics; retry button on transient errors. |
+| C | Copy/share lyrics. |
 | C | Multi-provider fallback if lyrics.ovh is unavailable. |
 
 ## 10. Related Documents
@@ -223,3 +231,4 @@ playwright/           # e2e specs
 - ADR-0007 — Centralized API error classification and cancellation-safe handling
 - ADR-0008 — Suggestion request cancellation and suggestion error state
 - ADR-0009 — Untrusted image URL scheme validation
+- ADR-0010 — Error-boundary reset and retry affordance

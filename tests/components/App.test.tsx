@@ -6,7 +6,10 @@ import { renderWithQueryClient } from "../testUtils";
 
 const suggestion = {
   title: "Thriller",
-  artist: { name: "Michael Jackson" },
+  artist: {
+    name: "Michael Jackson",
+    picture_medium: "https://example.com/michael-jackson.jpg",
+  },
   album: { cover_big: "https://example.com/thriller.jpg" },
   duration: 358,
   preview: "https://example.com/preview.mp3",
@@ -49,7 +52,7 @@ describe("App", () => {
 
     renderWithQueryClient(<App />);
 
-    expect(screen.getByRole("heading", { name: "Lyrics" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "LyricFind" })).toBeInTheDocument();
     expect(screen.getByLabelText(/artist name/i)).toHaveValue("");
     expect(screen.getByLabelText(/song name/i)).toHaveValue("");
     expect(screen.queryByRole("region", { name: "Lyrics result" })).not.toBeInTheDocument();
@@ -204,6 +207,13 @@ describe("App", () => {
         name: "Cover art for Thriller by Michael Jackson",
       }),
     ).toHaveAttribute("src", "https://example.com/thriller.jpg");
+    expect(
+      screen.getByRole("img", {
+        name: "Artist photo of Michael Jackson",
+      }),
+    ).toHaveAttribute("src", "https://example.com/michael-jackson.jpg");
+    expect(screen.getByText("Track length")).toBeInTheDocument();
+    expect(screen.getByText("5:58")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.lyrics.ovh/v1/Michael%20Jackson/Thriller",
     );

@@ -19,12 +19,17 @@ function nonEmptyString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-export function parseSuggestions(payload: unknown): Suggestion[] {
-  if (typeof payload !== "object" || payload === null) {
-    return [];
+function objectValue(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
   }
+  return value as Record<string, unknown>;
+}
 
-  const data = (payload as { data?: unknown }).data;
+export function parseSuggestions(payload: unknown): Suggestion[] {
+  const payloadObject = objectValue(payload);
+  const data = payloadObject?.data;
+
   if (!Array.isArray(data)) {
     return [];
   }
@@ -32,32 +37,29 @@ export function parseSuggestions(payload: unknown): Suggestion[] {
   const suggestions: Suggestion[] = [];
 
   for (const item of data) {
-    if (typeof item !== "object" || item === null) {
+    const raw = objectValue(item) as RawSuggestion | null;
+    if (!raw) {
       continue;
     }
 
-    const raw = item as RawSuggestion;
-    const artist =
-      typeof raw.artist === "object" && raw.artist !== null
-        ? nonEmptyString((raw.artist as { name?: unknown }).name)
-        : null;
+    const rawArtist = objectValue(raw.artist);
+    const artist = nonEmptyString(rawArtist?.name);
     const title = nonEmptyString(raw.title);
 
     if (!artist || !title) {
       continue;
     }
 
-    const cover =
-      typeof raw.album === "object" && raw.album !== null
-        ? nonEmptyString((raw.album as { cover_big?: unknown }).cover_big)
-        : null;
+    const rawAlbum = objectValue(raw.album);
+    const cover = nonEmptyString(rawAlbum?.cover_big);
+    const artistImage = nonEmptyString(rawArtist?.picture_medium);
     const duration =
       typeof raw.duration === "number" && Number.isFinite(raw.duration)
         ? raw.duration
         : null;
     const preview = nonEmptyString(raw.preview);
 
-    suggestions.push({ artist, title, cover, duration, preview });
+    suggestions.push({ artist, title, cover, artistImage, duration, preview });
 
     if (suggestions.length >= MAX_SUGGESTIONS) {
       break;

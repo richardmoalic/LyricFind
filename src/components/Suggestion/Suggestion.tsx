@@ -1,4 +1,5 @@
 import type { Suggestion as SuggestionItem } from "@/types";
+import { formatDuration } from "@/utils/formatDuration";
 import styles from "@/components/Suggestion/Suggestion.module.css";
 
 interface SuggestionProps {
@@ -6,16 +7,6 @@ interface SuggestionProps {
   highlightedIndex: number;
   onSelect: (suggestion: SuggestionItem) => void;
   onHighlight: (index: number) => void;
-}
-
-function formatDuration(seconds: number | null): string {
-  if (seconds === null || !Number.isFinite(seconds) || seconds < 0) {
-    return "";
-  }
-  const totalSeconds = Math.floor(seconds);
-  const minutes = Math.floor(totalSeconds / 60);
-  const remainder = totalSeconds % 60;
-  return `${minutes}:${String(remainder).padStart(2, "0")}`;
 }
 
 function Suggestion({
@@ -46,7 +37,9 @@ function Suggestion({
             role="option"
             aria-selected={isHighlighted}
             className={
-              isHighlighted ? `${styles.option} ${styles.highlighted}` : styles.option
+              isHighlighted
+                ? `${styles.option} ${styles.highlighted}`
+                : styles.option
             }
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onSelect(suggestion)}
@@ -57,17 +50,39 @@ function Suggestion({
                 className={styles.cover}
                 src={suggestion.cover}
                 alt=""
-                width={40}
-                height={40}
+                width={44}
+                height={44}
+                loading="lazy"
               />
             ) : (
-              <span className={styles.coverPlaceholder} aria-hidden="true" />
+              <span className={styles.coverPlaceholder} aria-hidden="true">
+                ♪
+              </span>
             )}
             <span className={styles.meta}>
               <span className={styles.title}>{suggestion.title}</span>
-              <span className={styles.artist}>{suggestion.artist}</span>
+              <span className={styles.artistRow}>
+                {suggestion.artistImage ? (
+                  <img
+                    className={styles.artistAvatar}
+                    src={suggestion.artistImage}
+                    alt=""
+                    width={20}
+                    height={20}
+                    loading="lazy"
+                  />
+                ) : null}
+                <span className={styles.artist}>{suggestion.artist}</span>
+              </span>
             </span>
-            {duration ? <span className={styles.duration}>{duration}</span> : null}
+            {duration ? (
+              <span
+                className={styles.duration}
+                aria-label={`Track length ${duration}`}
+              >
+                {duration}
+              </span>
+            ) : null}
           </li>
         );
       })}

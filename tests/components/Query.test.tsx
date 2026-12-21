@@ -78,6 +78,30 @@ describe("Query", () => {
     ).toHaveAttribute("src", "https://example.com/thriller.jpg");
   });
 
+  it("renders artist image and formatted track duration when provided", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ lyrics: "Some lyrics" })),
+    );
+
+    renderWithQueryClient(
+      <Query
+        artistName="Michael Jackson"
+        trackName="Billie Jean"
+        artistImage="https://example.com/michael-jackson.jpg"
+        duration={293}
+      />,
+    );
+
+    expect(
+      await screen.findByRole("img", {
+        name: "Artist photo of Michael Jackson",
+      }),
+    ).toHaveAttribute("src", "https://example.com/michael-jackson.jpg");
+    expect(screen.getByText("Track length")).toBeInTheDocument();
+    expect(screen.getByText("4:53")).toBeInTheDocument();
+  });
+
   it("maps a 404 response to No lyrics found", async () => {
     vi.stubGlobal(
       "fetch",

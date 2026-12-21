@@ -7,20 +7,28 @@ import {
 import Suggestion from "@/components/Suggestion/Suggestion";
 import { useSuggestions } from "@/components/Suggestion/useSuggestions";
 import { handleSearch } from "@/utils/handleSearch";
-import type { Suggestion as SuggestionItem } from "@/types";
+import type {
+  Suggestion as SuggestionItem,
+  TrackMetadata,
+} from "@/types";
 import styles from "@/components/SearchBar/SearchBar.module.css";
 
 type ActiveField = "artist" | "song" | null;
 
 interface SearchBarProps {
-  onSearch: (artist: string, song: string, cover?: string | null) => void;
+  onSearch: (
+    artist: string,
+    song: string,
+    metadata: TrackMetadata | null,
+  ) => void;
 }
 
 function SearchBar({ onSearch }: SearchBarProps) {
   const [artist, setArtist] = useState("");
   const [song, setSong] = useState("");
   const [activeField, setActiveField] = useState<ActiveField>(null);
-  const [selectedCover, setSelectedCover] = useState<string | null>(null);
+  const [selectedMetadata, setSelectedMetadata] =
+    useState<TrackMetadata | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const [dismissed, setDismissed] = useState(false);
 
@@ -38,14 +46,14 @@ function SearchBar({ onSearch }: SearchBarProps) {
   const handleArtistChange = (event: ChangeEvent<HTMLInputElement>) => {
     setArtist(event.target.value);
     setActiveField("artist");
-    setSelectedCover(null);
+    setSelectedMetadata(null);
     clearHighlight();
   };
 
   const handleSongChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSong(event.target.value);
     setActiveField("song");
-    setSelectedCover(null);
+    setSelectedMetadata(null);
     clearHighlight();
   };
 
@@ -58,7 +66,11 @@ function SearchBar({ onSearch }: SearchBarProps) {
   const handleSelect = (suggestion: SuggestionItem) => {
     setArtist(suggestion.artist);
     setSong(suggestion.title);
-    setSelectedCover(suggestion.cover);
+    setSelectedMetadata({
+      cover: suggestion.cover,
+      artistImage: suggestion.artistImage,
+      duration: suggestion.duration,
+    });
     setActiveField(null);
     setHighlightedIndex(-1);
     setDismissed(false);
@@ -72,10 +84,10 @@ function SearchBar({ onSearch }: SearchBarProps) {
       return;
     }
 
-    onSearch(next.artist, next.song, selectedCover);
+    onSearch(next.artist, next.song, selectedMetadata);
     setArtist("");
     setSong("");
-    setSelectedCover(null);
+    setSelectedMetadata(null);
     setActiveField(null);
     setHighlightedIndex(-1);
     setDismissed(false);
@@ -157,13 +169,19 @@ function SearchBar({ onSearch }: SearchBarProps) {
 
   return (
     <div className={styles.searchContainer}>
-      <form className={styles.searchForm} onSubmit={handleSubmit}>
+      <form
+        className={styles.searchForm}
+        aria-label="Lyrics search"
+        onSubmit={handleSubmit}
+      >
         <label htmlFor="artist-name">Artist name</label>
         <input
           id="artist-name"
           name="artist-name"
           type="text"
           placeholder="michael jackson"
+          autoComplete="off"
+          spellCheck={false}
           value={artist}
           onChange={handleArtistChange}
           onFocus={handleFocus("artist")}
@@ -176,6 +194,8 @@ function SearchBar({ onSearch }: SearchBarProps) {
           name="song-name"
           type="text"
           placeholder="thriller"
+          autoComplete="off"
+          spellCheck={false}
           value={song}
           onChange={handleSongChange}
           onFocus={handleFocus("song")}

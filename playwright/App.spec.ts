@@ -2,10 +2,11 @@ import { expect, test } from "@playwright/test";
 
 const lyrics = "It's close to midnight\nSomething evil's lurking in the dark";
 const cover = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='40'/%3E";
+const artistImage = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='250'%20height='250'/%3E";
 
 const suggestion = {
   title: "Thriller",
-  artist: { name: "Michael Jackson" },
+  artist: { name: "Michael Jackson", picture_medium: artistImage },
   album: { cover_big: cover },
   duration: 358,
   preview: "https://example.com/preview.mp3",
@@ -30,7 +31,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("renders the idle form", async ({ page }) => {
-  await expect(page.getByRole("heading", { name: "Lyrics" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "LyricFind" })).toBeVisible();
   await expect(page.getByLabel("Artist name")).toHaveValue("");
   await expect(page.getByLabel("Song name")).toHaveValue("");
   await expect(page.getByRole("button", { name: "Search" })).toBeVisible();
@@ -70,6 +71,10 @@ test("prefills from the suggestion dropdown", async ({ page }) => {
   await expect(
     page.getByRole("img", { name: "Cover art for Thriller by Michael Jackson" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "Artist photo of Michael Jackson" }),
+  ).toBeVisible();
+  await expect(page.getByText("5:58")).toBeVisible();
 });
 
 test("shows No lyrics found for an unknown track", async ({ page }) => {
@@ -126,11 +131,16 @@ test("recovers after an error with a valid search", async ({ page }) => {
 test("is usable at 320px without horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.reload();
-  await page.getByLabel("Artist name").fill("Michael Jackson");
-  await page.getByLabel("Song name").fill("Thriller");
+  await page.getByLabel("Song name").fill("thril");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("option", { name: /Thriller/ }).click();
   await page.getByRole("button", { name: "Search" }).click();
 
   await expect(page.getByText("Artist: Michael Jackson")).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "Artist photo of Michael Jackson" }),
+  ).toBeVisible();
+  await expect(page.getByText("5:58")).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );

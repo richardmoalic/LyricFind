@@ -3,6 +3,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import LoadingAnimation from "@/components/LoadingAnimation/LoadingAnimation";
 import ErrorFallback from "@/components/ErrorFallback/ErrorFallback";
 import type { LyricsResponse } from "@/types";
+import { formatDuration } from "@/utils/formatDuration";
 import styles from "@/components/Query/Query.module.css";
 
 export const LYRICS_API_URL = "https://api.lyrics.ovh/v1/";
@@ -11,6 +12,8 @@ interface QueryProps {
   artistName: string;
   trackName: string;
   cover?: string | null;
+  artistImage?: string | null;
+  duration?: number | null;
 }
 
 async function fetchLyrics(
@@ -56,7 +59,13 @@ async function fetchLyrics(
   return { lyrics };
 }
 
-function Query({ artistName, trackName, cover }: QueryProps) {
+function Query({
+  artistName,
+  trackName,
+  cover,
+  artistImage,
+  duration,
+}: QueryProps) {
   const enabled = artistName.length > 0 && trackName.length > 0;
 
   const { data, isPending, isError, error } = useQuery<
@@ -70,6 +79,8 @@ function Query({ artistName, trackName, cover }: QueryProps) {
     staleTime: 5 * 60 * 1000,
   });
 
+  const formattedDuration = formatDuration(duration ?? null);
+
   return (
     <ErrorBoundary FallbackComponent={ErrorFallback}>
       {!enabled ? null : isPending ? (
@@ -78,16 +89,49 @@ function Query({ artistName, trackName, cover }: QueryProps) {
         <ErrorFallback error={error} />
       ) : data ? (
         <section className={styles.result} aria-label="Lyrics result">
-          {cover ? (
-            <img
-              className={styles.cover}
-              src={cover}
-              alt={`Cover art for ${trackName} by ${artistName}`}
-            />
-          ) : null}
-          <h2>Artist: {artistName}</h2>
-          <h2>Track: {trackName}</h2>
-          <p className={styles.lyrics}>{data.lyrics}</p>
+          <div className={styles.header}>
+            {cover ? (
+              <img
+                className={styles.cover}
+                src={cover}
+                alt={`Cover art for ${trackName} by ${artistName}`}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className={styles.coverPlaceholder} aria-hidden="true">
+                ♪
+              </div>
+            )}
+            <div className={styles.trackInfo}>
+              <div className={styles.artistRow}>
+                {artistImage ? (
+                  <img
+                    className={styles.artistImage}
+                    src={artistImage}
+                    alt={`Artist photo of ${artistName}`}
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : null}
+                <h2>Artist: {artistName}</h2>
+              </div>
+              <h2>Track: {trackName}</h2>
+              {formattedDuration ? (
+                <p className={styles.duration}>
+                  <span className={styles.durationLabel}>Track length</span>
+                  <span className={styles.durationValue}>
+                    {formattedDuration}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <div className={styles.lyricsSection}>
+            <p className={styles.lyrics}>{data.lyrics}</p>
+          </div>
         </section>
       ) : null}
     </ErrorBoundary>

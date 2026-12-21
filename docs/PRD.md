@@ -64,10 +64,12 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
 - **FR-3 (M).** Debounced (≈250 ms) calls to `/suggest/{term}` render a
   suggestion dropdown (artist, title, album cover, artist image, duration);
   selecting one prefills Artist and Song and carries the metadata into the
-  lyrics result. Dropdown is keyboard-navigable (arrows/Enter/Escape).
-  In-flight suggestion requests are cancelled when the term changes/clears or
-  the form unmounts. Failed suggestion requests render an accessible
-  `Failed to fetch suggestions` alert without blocking direct lookup.
+  lyrics result. Only `http:`/`https:` image URLs render; invalid images fall
+  back to placeholders/omission. Dropdown is keyboard-navigable
+  (arrows/Enter/Escape). In-flight suggestion requests are cancelled when the
+  term changes/clears or the form unmounts. Failed suggestion requests render an
+  accessible `Failed to fetch suggestions` alert without blocking direct
+  lookup.
 - **FR-4 (S).** Direct two-field search works without suggestions as a fallback.
 
 **Lyrics lookup & states**
@@ -76,7 +78,8 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
 - **FR-6 (M).** Pending → spinner with `Loading...`.
 - **FR-7 (M).** Success → `Artist: <artist>`, `Track: <song>`, and lyrics body
   (line breaks preserved), plus cover art, artist image, and formatted track
-  duration when carried from a selected suggestion.
+  duration when carried from a selected suggestion. Image metadata renders only
+  for valid `http:`/`https:` URLs.
 - **FR-8 (M).** Errors → `Oops something went wrong!` plus: 404 `No lyrics
   found`, 500 `Internal Server Error`, missing `lyrics` `Data is missing`,
   other non-OK/network `Failed to fetch lyrics`.
@@ -154,7 +157,8 @@ endpoints are public and unauthenticated; parse defensively and map failures per
 FR-8 through the centralized error classification module (ADR-0007), keeping
 cancellation errors distinct and raw provider details internal. `/suggest`
 queries forward TanStack Query's `AbortSignal` so stale requests are cancelled
-(ADR-0008).
+(ADR-0008). Image metadata from `/suggest` is untrusted; `cover_big` and
+`picture_medium` are validated to `http:`/`https:` URLs before use (ADR-0009).
 
 ### 6.4 Structure
 
@@ -165,6 +169,7 @@ src/
   types.ts            # Search, LyricsResponse, Suggestion
   utils/handleSearch.ts
   utils/errors.ts       # API error classification (ADR-0007)
+  utils/imageUrl.ts     # HTTP(S) image URL validation (ADR-0009)
   components/
     SearchBar/        # inputs + submit
     Suggestion/       # /suggest dropdown, error alert
@@ -178,13 +183,15 @@ playwright/           # e2e specs
 ## 7. Quality & Testing
 
 - **Unit/component (Vitest):** `handleSearch`, `errors` (status classification,
-  abort detection, message extraction), `SearchBar`, `Suggestion` (debounce,
-  cancellation, error alert, prefill, keyboard), `Query` (encoded URL, loading,
-  success, 404/500/missing/rejected, cancellation, recovery), `ErrorFallback`,
-  `LoadingAnimation`.
+  abort detection, message extraction), `imageUrl` (HTTP(S) scheme validation),
+  `SearchBar`, `Suggestion` (debounce, cancellation, error alert, image
+  fallback, prefill, keyboard), `Query` (encoded URL, loading, success,
+  404/500/missing/rejected, cancellation, image fallback, recovery),
+  `ErrorFallback`, `LoadingAnimation`.
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid shows
   `No lyrics found`; suggestion dropdown prefills; suggestion error alert keeps
-  direct search usable; recovery after error.
+  direct search usable; recovery after error; unsafe image URLs are not
+  rendered.
 - **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
   `pnpm run build`, `pnpm exec playwright test` all green.
 
@@ -215,3 +222,4 @@ playwright/           # e2e specs
 - ADR-0006 — Tool versioning strategy
 - ADR-0007 — Centralized API error classification and cancellation-safe handling
 - ADR-0008 — Suggestion request cancellation and suggestion error state
+- ADR-0009 — Untrusted image URL scheme validation

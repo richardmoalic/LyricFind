@@ -53,6 +53,7 @@ propose an amendment or a superseding ADR first.
 | 0006 | Tool versioning strategy — three layers, one source each |
 | 0007 | Centralized API error classification and cancellation-safe handling |
 | 0008 | Suggestion request cancellation and suggestion error state |
+| 0009 | Untrusted image URL scheme validation |
 
 ---
 
@@ -100,6 +101,7 @@ src/App.tsx                # search state and layout
 src/types.ts               # Search, LyricsResponse, Suggestion
 src/utils/handleSearch.ts  # trim + validation
 src/utils/errors.ts        # API error classification (ADR-0007)
+src/utils/imageUrl.ts      # image URL scheme validation (ADR-0009)
 src/components/SearchBar/  # labelled inputs + submit
 src/components/Suggestion/ # /suggest dropdown, error alert, cancellation
 src/components/Query/      # /v1 fetch and states
@@ -112,7 +114,7 @@ docs/PRD.md                # product requirements and scope
 .agent/branches/           # branch task lists and history snapshots
 ```
 
-Related ADRs: 0002, 0005, 0007, 0008.
+Related ADRs: 0002, 0005, 0007, 0008, 0009.
 
 ---
 
@@ -140,7 +142,7 @@ These rules are mandatory.
    unless asked.
 10. **Never weaken tests or security to make a build pass.**
 
-Related ADRs: 0002, 0003, 0005, 0006, 0007.
+Related ADRs: 0002, 0003, 0005, 0006, 0007, 0009.
 
 ---
 
@@ -150,6 +152,9 @@ Related ADRs: 0002, 0003, 0005, 0006, 0007.
   no credentials.
 - Encode user input into URL path segments with `encodeURIComponent`.
 - Render lyrics and metadata as plain text; no HTML injection.
+- Validate untrusted image URLs with `sanitizeImageUrl`
+  (`src/utils/imageUrl.ts`, ADR-0009); render only `http:`/`https:` URLs and
+  fall back to placeholders for invalid images.
 - Ignore `.env` files (except `.env.example`); never commit secrets.
 - `gitleaks` scans staged changes in the local pre-commit hook; the `ci-gates`
   secret-scan gate scans history in CI.
@@ -157,7 +162,7 @@ Related ADRs: 0002, 0003, 0005, 0006, 0007.
   failures to specific error messages through the centralized error module
   (`src/utils/errors.ts`, ADR-0007), keeping raw provider details internal.
 
-Related ADRs: 0003, 0005, 0007.
+Related ADRs: 0003, 0005, 0007, 0009.
 
 ---
 
@@ -167,14 +172,15 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 §7.
 
 - **Unit/component (Vitest):** `handleSearch`, `errors` (status
-  classification, abort detection, message extraction), `SearchBar`,
-  `Suggestion` (debounce, cancellation, error alert, prefill, keyboard
-  navigation), `Query` (encoded URL, loading, success,
-  404/500/missing/rejected, cancellation, recovery), `ErrorFallback`,
-  `LoadingAnimation`.
+  classification, abort detection, message extraction), `imageUrl` (HTTP(S)
+  scheme validation), `SearchBar`, `Suggestion` (debounce, cancellation, error
+  alert, image fallback, prefill, keyboard navigation), `Query` (encoded URL,
+  loading, success, 404/500/missing/rejected, cancellation, image fallback,
+  recovery), `ErrorFallback`, `LoadingAnimation`.
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid search
   shows `No lyrics found`; suggestion dropdown prefills; suggestion error alert
-  keeps direct search usable; recovery after error.
+  keeps direct search usable; recovery after error; unsafe image URLs are not
+  rendered with intercepted HTTPS image fixtures.
 - Mock `fetch` in unit tests; intercept API routes in e2e tests so runs are
   deterministic. No real network calls in tests.
 - Use a fresh `QueryClient` per test with retries disabled.
@@ -184,7 +190,7 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
 `pnpm run build`, and `pnpm exec playwright test` must pass.
 
-Related ADRs: 0002, 0005, 0007, 0008.
+Related ADRs: 0002, 0005, 0007, 0008, 0009.
 
 ---
 

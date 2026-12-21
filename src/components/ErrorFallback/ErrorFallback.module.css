@@ -1,0 +1,19 @@
+.error {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  color: #991b1b;
+  text-align: left;
+}
+
+.error h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.error p {
+  margin: 0;
+}

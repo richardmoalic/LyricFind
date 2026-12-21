@@ -1,0 +1,159 @@
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import SearchBar from "@/components/SearchBar/SearchBar";
+import { renderWithQueryClient } from "../testUtils";
+
+const suggestionPayload = {
+  data: [
+    {
+      title: "Thriller",
+      artist: { name: "Michael Jackson" },
+      album: { cover_big: "https://example.com/thriller.jpg" },
+      duration: 358,
+      preview: "https://example.com/preview.mp3",
+    },
+  ],
+};
+
+function jsonResponse(body: unknown): Response {
+  return {
+    ok: true,
+    status: 200,
+    json: async () => body,
+  } as Response;
+}
+
+describe("SearchBar", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ data: [] })),
+    );
+  });
+
+  it("renders labelled inputs and a submit button", () => {
+    renderWithQueryClient(<SearchBar onSearch={vi.fn()} />);
+
+    expect(screen.getByLabelText(/artist name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/song name/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^search$/i })).toBeInTheDocument();
+  });
+
+  it("submits trimmed values and clears both fields", async () => {
+    const onSearch = vi.fn();
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={onSearch} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    const songInput = screen.getByLabelText(/song name/i);
+    await user.type(artistInput, "  Michael Jackson  ");
+    await user.type(songInput, "  Thriller  ");
+    await user.click(screen.getByRole("button", { name: /^search$/i }));
+
+    expect(onSearch).toHaveBeenCalledWith(
+      "Michael Jackson",
+      "Thriller",
+      null,
+    );
+    expect(artistInput).toHaveValue("");
+    expect(songInput).toHaveValue("");
+  });
+
+  it("ignores an invalid submit and keeps entered values", async () => {
+    const onSearch = vi.fn();
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={onSearch} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.type(artistInput, "   ");
+    await user.click(screen.getByRole("button", { name: /^search$/i }));
+
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(artistInput).toHaveValue("   ");
+  });
+
+  it("submits when Enter is pressed in an input", async () => {
+    const onSearch = vi.fn();
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={onSearch} />);
+
+    await user.type(screen.getByLabelText(/artist name/i), "Michael Jackson");
+    await user.type(screen.getByLabelText(/song name/i), "Thriller{Enter}");
+
+    expect(onSearch).toHaveBeenCalledWith(
+      "Michael Jackson",
+      "Thriller",
+      null,
+    );
+  });
+
+  it("debounces suggestions and prefills fields on selection", async () => {
+    const onSearch = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(suggestionPayload));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={onSearch} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    const songInput = screen.getByLabelText(/song name/i);
+    await user.type(artistInput, "Michael");
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.lyrics.ovh/suggest/Michael",
+    );
+    expect(screen.getByText("Thriller")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("option", { name: /Thriller/ }));
+
+    expect(artistInput).toHaveValue("Michael Jackson");
+    expect(songInput).toHaveValue("Thriller");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /^search$/i }));
+    expect(onSearch).toHaveBeenCalledWith(
+      "Michael Jackson",
+      "Thriller",
+      "https://example.com/thriller.jpg",
+    );
+  });
+
+  it("navigates suggestions with the keyboard and selects with Enter", async () => {
+    const onSearch = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(suggestionPayload));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={onSearch} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.type(artistInput, "Michael");
+    await screen.findByRole("listbox");
+
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("option", { name: /Thriller/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    await user.keyboard("{Enter}");
+    expect(artistInput).toHaveValue("Michael Jackson");
+    expect(screen.getByLabelText(/song name/i)).toHaveValue("Thriller");
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("closes the suggestion dropdown with Escape", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(suggestionPayload));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={vi.fn()} />);
+
+    await user.type(screen.getByLabelText(/artist name/i), "Michael");
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+});

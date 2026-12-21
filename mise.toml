@@ -12,16 +12,23 @@ pnpm = "12.15.0"
 lockfile = true
 lockfile_platforms = ["linux-x64", "linux-arm64", "macos-x64", "macos-arm64"]
 
+[tasks.deps]
+description = "Install locked application dependencies"
+run = "pnpm install --frozen-lockfile"
+
 [tasks."ci:build"]
 description = "Build the production bundle"
+depends = ["deps"]
 run = "pnpm run build"
 
 [tasks."ci:test"]
 description = "Run unit tests"
+depends = ["deps"]
 run = "pnpm test -- --run"
 
 [tasks."ci:lint"]
 description = "Run ESLint"
+depends = ["deps"]
 run = "pnpm run lint"
 
 [tasks."lint:typos"]

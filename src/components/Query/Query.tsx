@@ -12,6 +12,7 @@ import {
   isAbortError,
 } from "@/utils/errors";
 import { formatDuration } from "@/utils/formatDuration";
+import { sanitizeImageUrl } from "@/utils/imageUrl";
 import styles from "@/components/Query/Query.module.css";
 
 export const LYRICS_API_URL = "https://api.lyrics.ovh/v1/";
@@ -94,6 +95,8 @@ function Query({
   });
 
   const formattedDuration = formatDuration(duration ?? null);
+  const safeCover = sanitizeImageUrl(cover);
+  const safeArtistImage = sanitizeImageUrl(artistImage);
 
   return (
     <ErrorBoundary FallbackComponent={ErrorFallback}>
@@ -104,10 +107,10 @@ function Query({
       ) : data ? (
         <section className={styles.result} aria-label="Lyrics result">
           <div className={styles.header}>
-            {cover ? (
+            {safeCover ? (
               <img
                 className={styles.cover}
-                src={cover}
+                src={safeCover}
                 alt={`Cover art for ${trackName} by ${artistName}`}
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -119,10 +122,10 @@ function Query({
             )}
             <div className={styles.trackInfo}>
               <div className={styles.artistRow}>
-                {artistImage ? (
+                {safeArtistImage ? (
                   <img
                     className={styles.artistImage}
-                    src={artistImage}
+                    src={safeArtistImage}
                     alt={`Artist photo of ${artistName}`}
                     width={48}
                     height={48}

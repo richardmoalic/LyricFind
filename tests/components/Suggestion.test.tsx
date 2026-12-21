@@ -40,6 +40,8 @@ describe("Suggestion", () => {
     expect(options[1]).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Thriller")).toBeInTheDocument();
     expect(screen.getByText("5:58")).toBeInTheDocument();
+    expect(options[0].querySelectorAll("img")).toHaveLength(2);
+    expect(options[1].querySelectorAll("img")).toHaveLength(0);
   });
 
   it("selects an option and reports hovered options", () => {
@@ -61,6 +63,29 @@ describe("Suggestion", () => {
 
     expect(onHighlight).toHaveBeenCalledWith(0);
     expect(onSelect).toHaveBeenCalledWith(suggestions[0]);
+  });
+
+  it("falls back to placeholders for unsafe image URLs", () => {
+    const unsafeSuggestion: SuggestionItem = {
+      artist: "Michael Jackson",
+      title: "Thriller",
+      cover: "javascript:alert(1)",
+      artistImage: "data:image/svg+xml,%3Csvg/%3E",
+      duration: 358,
+      preview: null,
+    };
+
+    const { container } = render(
+      <Suggestion
+        suggestions={[unsafeSuggestion]}
+        highlightedIndex={-1}
+        onSelect={vi.fn()}
+        onHighlight={vi.fn()}
+      />,
+    );
+
+    expect(container.querySelectorAll("img")).toHaveLength(0);
+    expect(screen.getByText("♪")).toBeInTheDocument();
   });
 
   it("renders nothing without suggestions", () => {

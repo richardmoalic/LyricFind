@@ -69,6 +69,50 @@ describe("parseSuggestions", () => {
     ]);
   });
 
+  it("drops image URLs with unsupported schemes", () => {
+    const payload = {
+      data: [
+        {
+          title: "Thriller",
+          artist: {
+            name: "Michael Jackson",
+            picture_medium: "javascript:alert(1)",
+          },
+          album: { cover_big: "data:image/svg+xml,%3Csvg/%3E" },
+          duration: 358,
+          preview: "https://example.com/preview.mp3",
+        },
+        {
+          title: "Beat It",
+          artist: {
+            name: "Michael Jackson",
+            picture_medium: "http://example.com/artist.jpg",
+          },
+          album: { cover_big: "https://example.com/cover.jpg" },
+        },
+      ],
+    };
+
+    expect(parseSuggestions(payload)).toEqual([
+      {
+        artist: "Michael Jackson",
+        title: "Thriller",
+        cover: null,
+        artistImage: null,
+        duration: 358,
+        preview: "https://example.com/preview.mp3",
+      },
+      {
+        artist: "Michael Jackson",
+        title: "Beat It",
+        cover: "https://example.com/cover.jpg",
+        artistImage: "http://example.com/artist.jpg",
+        duration: null,
+        preview: null,
+      },
+    ]);
+  });
+
   it("caps suggestions at ten entries", () => {
     const data = Array.from({ length: 12 }, (_, index) => ({
       title: `Track ${index}`,

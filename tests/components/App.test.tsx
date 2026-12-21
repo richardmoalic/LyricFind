@@ -218,4 +218,42 @@ describe("App", () => {
       "https://api.lyrics.ovh/v1/Michael%20Jackson/Thriller",
     );
   });
+
+  it("ignores unsafe suggestion image URLs after selection", async () => {
+    const unsafeSuggestion = {
+      ...suggestion,
+      artist: {
+        name: "Michael Jackson",
+        picture_medium: "javascript:alert(1)",
+      },
+      album: { cover_big: "data:image/svg+xml,%3Csvg/%3E" },
+    };
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.startsWith("https://api.lyrics.ovh/suggest/")) {
+        return Promise.resolve(jsonResponse({ data: [unsafeSuggestion] }));
+      }
+      return Promise.resolve(jsonResponse({ lyrics: "Some lyrics" }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderWithQueryClient(<App />);
+
+    await user.type(screen.getByLabelText(/song name/i), "thril");
+    const option = await screen.findByRole("option", { name: /Thriller/ });
+    expect(option.querySelectorAll("img")).toHaveLength(0);
+    await user.click(option);
+
+    await user.click(screen.getByRole("button", { name: /^search$/i }));
+
+    expect(await screen.findByText("Some lyrics")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("img", {
+        name: "Cover art for Thriller by Michael Jackson",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("img", { name: "Artist photo of Michael Jackson" }),
+    ).not.toBeInTheDocument();
+  });
 });

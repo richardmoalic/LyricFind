@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 const lyrics = "It's close to midnight\nSomething evil's lurking in the dark";
-const cover = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='40'/%3E";
-const artistImage = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='250'%20height='250'/%3E";
+const cover = "https://example.com/thriller.jpg";
+const artistImage = "https://example.com/michael-jackson.jpg";
+const imageSvg =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"></svg>';
 
 const suggestion = {
   title: "Thriller",
@@ -13,6 +15,13 @@ const suggestion = {
 };
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://example.com/**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "image/svg+xml",
+      body: imageSvg,
+    });
+  });
   await page.route("**/suggest/**", async (route) => {
     await route.fulfill({
       status: 200,
@@ -148,6 +157,44 @@ test("shows a suggestion error alert without blocking direct search", async ({ p
   await page.getByRole("button", { name: "Search" }).click();
 
   await expect(page.getByText(/It's close to midnight/)).toBeVisible();
+});
+
+test("does not render unsafe suggestion image URLs", async ({ page }) => {
+  await page.unroute("**/suggest/**");
+  await page.route("**/suggest/**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        data: [
+          {
+            ...suggestion,
+            artist: {
+              name: "Michael Jackson",
+              picture_medium: "javascript:alert(1)",
+            },
+            album: {
+              cover_big:
+                "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E",
+            },
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.getByLabel("Song name").fill("thril");
+  const option = page.getByRole("option", { name: /Thriller/ });
+  await expect(option).toBeVisible();
+  await expect(option.locator("img")).toHaveCount(0);
+
+  await option.click();
+  await page.getByRole("button", { name: "Search" }).click();
+
+  await expect(page.getByText("Artist: Michael Jackson")).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: /Cover art|Artist photo/ }),
+  ).toHaveCount(0);
 });
 
 test("is usable at 320px without horizontal scroll", async ({ page }) => {

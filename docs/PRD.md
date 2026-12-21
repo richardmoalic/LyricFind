@@ -62,8 +62,9 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
 - **FR-2 (M).** Invalid submit (either field empty/whitespace after trim) is
   ignored; previous result is preserved.
 - **FR-3 (M).** Debounced (≈250 ms) calls to `/suggest/{term}` render a
-  suggestion dropdown (artist, title, cover, duration); selecting one prefills
-  Artist and Song. Dropdown is keyboard-navigable (arrows/Enter/Escape).
+  suggestion dropdown (artist, title, album cover, artist image, duration);
+  selecting one prefills Artist and Song and carries the metadata into the
+  lyrics result. Dropdown is keyboard-navigable (arrows/Enter/Escape).
 - **FR-4 (S).** Direct two-field search works without suggestions as a fallback.
 
 **Lyrics lookup & states**
@@ -71,7 +72,8 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
   are non-empty; `retry: false`; URL segments `encodeURIComponent`-encoded.
 - **FR-6 (M).** Pending → spinner with `Loading...`.
 - **FR-7 (M).** Success → `Artist: <artist>`, `Track: <song>`, and lyrics body
-  (line breaks preserved), plus cover art if available.
+  (line breaks preserved), plus cover art, artist image, and formatted track
+  duration when carried from a selected suggestion.
 - **FR-8 (M).** Errors → `Oops something went wrong!` plus: 404 `No lyrics
   found`, 500 `Internal Server Error`, missing `lyrics` `Data is missing`,
   other non-OK/network `Failed to fetch lyrics`.
@@ -134,7 +136,7 @@ CI installs with `pnpm install --frozen-lockfile`.
 **Suggestions — Deezer-backed (metadata only, no lyrics)**
 ```
 GET https://api.lyrics.ovh/suggest/{term}
-→ { "data": [{ "title", "artist": { "name", "picture_big" },
+→ { "data": [{ "title", "artist": { "name", "picture_medium" },
               "album": { "cover_big" }, "duration", "preview" }] }
 ```
 

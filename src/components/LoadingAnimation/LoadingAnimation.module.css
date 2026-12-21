@@ -1,47 +1,36 @@
 .spinnerContainer {
   position: relative;
-  width: 100px;
-  height: 100px;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
   margin: 0 auto;
 }
 
 .spinner {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
-  background: conic-gradient(
-    rgba(255, 0, 0, 1),
-    rgba(255, 127, 0, 1),
-    rgba(255, 255, 0, 1),
-    rgba(0, 255, 0, 1),
-    rgba(0, 255, 255, 1),
-    rgba(0, 0, 255, 1),
-    rgba(127, 0, 255, 1),
-    rgba(255, 0, 0, 1)
-  );
-  animation: spin 1.5s linear infinite;
+  background: conic-gradient(from 0deg, rgba(0, 98, 204, 0.12), #0062cc);
+  animation: spin 1.1s linear infinite;
 }
 
 .spinnerInner {
   position: absolute;
-  top: 5%;
-  left: 5%;
-  width: 90%;
-  height: 90%;
+  inset: 7px;
   border-radius: 50%;
-  background-color: #000000;
+  background-color: #f5f7fb;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04);
 }
 
 .text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  position: relative;
   z-index: 1;
-  transform: translate(-50%, -50%);
-  color: #ffffff;
-  font-size: 18px;
-  letter-spacing: -1px;
-  text-align: center;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
 @keyframes spin {
@@ -51,5 +40,11 @@
 
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
   }
 }

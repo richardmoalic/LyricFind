@@ -51,5 +51,5 @@ Suggestion-first improves discovery and adds metadata with no backend, while
 - A selected suggestion can still 404 on `/v1`; the error fallback remains
   required.
 - `/suggest` response is unversioned; parse defensively (`data`, `artist.name`,
-  `title`, `album.cover_big`, `duration`, `preview`).
+  `title`, `album.cover_big`, `artist.picture_medium`, `duration`, `preview`).
 - `/suggest` outage degrades suggestions but not direct `/v1` lookup.

@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import SearchBar from "@/components/SearchBar/SearchBar";
 import Query from "@/components/Query/Query";
 import { handleSearch } from "@/utils/handleSearch";
-import type { Search } from "@/types";
+import type { Search, TrackMetadata } from "@/types";
 
 function App() {
   const queryClient = useQueryClient();
@@ -13,7 +13,7 @@ function App() {
   const handleSearchChange = (
     artist: string,
     song: string,
-    cover?: string | null,
+    metadata: TrackMetadata | null,
   ) => {
     const next = handleSearch(artist, song);
     if (!next) {
@@ -25,13 +25,24 @@ function App() {
       queryClient.removeQueries({ queryKey, exact: true });
     }
 
-    setSearch({ ...next, cover: cover ?? null });
+    setSearch({
+      ...next,
+      cover: metadata?.cover ?? null,
+      artistImage: metadata?.artistImage ?? null,
+      duration: metadata?.duration ?? null,
+    });
     setSearchVersion((version) => version + 1);
   };
 
   return (
     <main className="wrapper">
-      <h1>Lyrics</h1>
+      <header className="hero">
+        <p className="eyebrow">LyricFind</p>
+        <h1>Lyrics</h1>
+        <p className="tagline">
+          Search a song, pick the right match, and read the lyrics.
+        </p>
+      </header>
       <SearchBar onSearch={handleSearchChange} />
       {search ? (
         <Query
@@ -39,6 +50,8 @@ function App() {
           artistName={search.artist}
           trackName={search.song}
           cover={search.cover}
+          artistImage={search.artistImage}
+          duration={search.duration}
         />
       ) : null}
     </main>

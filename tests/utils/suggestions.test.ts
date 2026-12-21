@@ -11,7 +11,10 @@ describe("parseSuggestions", () => {
       data: [
         {
           title: "Thriller",
-          artist: { name: "Michael Jackson" },
+          artist: {
+            name: "Michael Jackson",
+            picture_medium: "https://example.com/michael-jackson.jpg",
+          },
           album: { cover_big: "https://example.com/thriller.jpg" },
           duration: 358,
           preview: "https://example.com/preview.mp3",
@@ -24,6 +27,7 @@ describe("parseSuggestions", () => {
         artist: "Michael Jackson",
         title: "Thriller",
         cover: "https://example.com/thriller.jpg",
+        artistImage: "https://example.com/michael-jackson.jpg",
         duration: 358,
         preview: "https://example.com/preview.mp3",
       },
@@ -48,6 +52,7 @@ describe("parseSuggestions", () => {
         artist: "Artist",
         title: "Valid",
         cover: null,
+        artistImage: null,
         duration: null,
         preview: null,
       },

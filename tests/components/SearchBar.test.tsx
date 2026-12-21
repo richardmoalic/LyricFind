@@ -8,7 +8,10 @@ const suggestionPayload = {
   data: [
     {
       title: "Thriller",
-      artist: { name: "Michael Jackson" },
+      artist: {
+        name: "Michael Jackson",
+        picture_medium: "https://example.com/michael-jackson.jpg",
+      },
       album: { cover_big: "https://example.com/thriller.jpg" },
       duration: 358,
       preview: "https://example.com/preview.mp3",
@@ -116,7 +119,11 @@ describe("SearchBar", () => {
     expect(onSearch).toHaveBeenCalledWith(
       "Michael Jackson",
       "Thriller",
-      "https://example.com/thriller.jpg",
+      {
+        cover: "https://example.com/thriller.jpg",
+        artistImage: "https://example.com/michael-jackson.jpg",
+        duration: 358,
+      },
     );
   });
 

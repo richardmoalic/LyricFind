@@ -22,3 +22,4 @@ decision: `NNNN-kebab-title.md`.
 | [0005](0005-search-suggestion-strategy.md) | Search-suggestion strategy — `/suggest` for discovery, `/v1` for lyrics | Accepted |
 | [0006](0006-tool-versioning-strategy.md) | Tool versioning strategy — three layers, one source each | Accepted |
 | [0007](0007-api-error-classification.md) | Centralized API error classification and cancellation-safe handling | Accepted |
+| [0008](0008-suggestion-cancellation-error-ui.md) | Suggestion request cancellation and suggestion error state | Accepted |

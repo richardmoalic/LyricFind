@@ -65,6 +65,9 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
   suggestion dropdown (artist, title, album cover, artist image, duration);
   selecting one prefills Artist and Song and carries the metadata into the
   lyrics result. Dropdown is keyboard-navigable (arrows/Enter/Escape).
+  In-flight suggestion requests are cancelled when the term changes/clears or
+  the form unmounts. Failed suggestion requests render an accessible
+  `Failed to fetch suggestions` alert without blocking direct lookup.
 - **FR-4 (S).** Direct two-field search works without suggestions as a fallback.
 
 **Lyrics lookup & states**
@@ -93,8 +96,8 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
 
 - **Layout:** centered root (max 1280 px); search card (max 400 px, white on
   `#f5f5f5`, 10 px radius, soft shadow); blue `#007bff` button/`#0056b3` hover.
-- **States:** Idle (form) → Suggesting (dropdown) → Loading (spinner) →
-  Success (metadata + lyrics) → Error (specific message).
+- **States:** Idle (form) → Suggesting (dropdown / error alert) → Loading
+  (spinner) → Success (metadata + lyrics) → Error (specific message).
 - **Accessibility:** associated labels, visible focus, `role="status"` on the
   loader, `role="alert"` on errors, h1/h2 hierarchy, WCAG 2.1 AA contrast,
   usable at 320 px without horizontal scroll.
@@ -149,7 +152,9 @@ GET https://api.lyrics.ovh/v1/{artist}/{title}
 `/suggest` returns no lyrics, so `/v1` is required for the lyrics text. Both
 endpoints are public and unauthenticated; parse defensively and map failures per
 FR-8 through the centralized error classification module (ADR-0007), keeping
-cancellation errors distinct and raw provider details internal.
+cancellation errors distinct and raw provider details internal. `/suggest`
+queries forward TanStack Query's `AbortSignal` so stale requests are cancelled
+(ADR-0008).
 
 ### 6.4 Structure
 
@@ -162,7 +167,7 @@ src/
   utils/errors.ts       # API error classification (ADR-0007)
   components/
     SearchBar/        # inputs + submit
-    Suggestion/       # /suggest dropdown
+    Suggestion/       # /suggest dropdown, error alert
     Query/            # /v1 fetch + states
     LoadingAnimation/
     ErrorFallback/
@@ -174,11 +179,12 @@ playwright/           # e2e specs
 
 - **Unit/component (Vitest):** `handleSearch`, `errors` (status classification,
   abort detection, message extraction), `SearchBar`, `Suggestion` (debounce,
-  prefill, keyboard), `Query` (encoded URL, loading, success,
-  404/500/missing/rejected, cancellation, recovery), `ErrorFallback`,
+  cancellation, error alert, prefill, keyboard), `Query` (encoded URL, loading,
+  success, 404/500/missing/rejected, cancellation, recovery), `ErrorFallback`,
   `LoadingAnimation`.
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid shows
-  `No lyrics found`; suggestion dropdown prefills; recovery after error.
+  `No lyrics found`; suggestion dropdown prefills; suggestion error alert keeps
+  direct search usable; recovery after error.
 - **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
   `pnpm run build`, `pnpm exec playwright test` all green.
 
@@ -208,3 +214,4 @@ playwright/           # e2e specs
 - ADR-0005 — Search-suggestion strategy
 - ADR-0006 — Tool versioning strategy
 - ADR-0007 — Centralized API error classification and cancellation-safe handling
+- ADR-0008 — Suggestion request cancellation and suggestion error state

@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import SearchBar from "@/components/SearchBar/SearchBar";
 import Query from "@/components/Query/Query";
-import { handleSearch } from "@/utils/handleSearch";
+import SearchBar from "@/components/SearchBar/SearchBar";
 import type { Search, TrackMetadata } from "@/types";
+import { handleSearch } from "@/utils/handleSearch";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 function App() {
   const queryClient = useQueryClient();
@@ -37,8 +37,7 @@ function App() {
   return (
     <main className="wrapper">
       <header className="hero">
-        <p className="eyebrow">LyricFind</p>
-        <h1>Lyrics</h1>
+        <h1 className="eyebrow">LyricFind</h1>
         <p className="tagline">
           Search a song, pick the right match, and read the lyrics.
         </p>

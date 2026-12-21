@@ -52,7 +52,7 @@ describe("App", () => {
 
     renderWithQueryClient(<App />);
 
-    expect(screen.getByRole("heading", { name: "Lyrics" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "LyricFind" })).toBeInTheDocument();
     expect(screen.getByLabelText(/artist name/i)).toHaveValue("");
     expect(screen.getByLabelText(/song name/i)).toHaveValue("");
     expect(screen.queryByRole("region", { name: "Lyrics result" })).not.toBeInTheDocument();

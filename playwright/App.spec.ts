@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("renders the idle form", async ({ page }) => {
-  await expect(page.getByRole("heading", { name: "Lyrics" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "LyricFind" })).toBeVisible();
   await expect(page.getByLabel("Artist name")).toHaveValue("");
   await expect(page.getByLabel("Song name")).toHaveValue("");
   await expect(page.getByRole("button", { name: "Search" })).toBeVisible();

@@ -76,17 +76,31 @@ export function parseSuggestions(payload: unknown): Suggestion[] {
   return suggestions;
 }
 
-export async function fetchSuggestions(term: string): Promise<Suggestion[]> {
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw createAbortError(signal.reason);
+  }
+}
+
+export async function fetchSuggestions(
+  term: string,
+  signal?: AbortSignal,
+): Promise<Suggestion[]> {
+  throwIfAborted(signal);
+
   let response: Response;
+  const url = `${SUGGEST_API_URL}${encodeURIComponent(term)}`;
 
   try {
-    response = await fetch(`${SUGGEST_API_URL}${encodeURIComponent(term)}`);
+    response = signal ? await fetch(url, { signal }) : await fetch(url);
   } catch (error) {
-    if (isAbortError(error)) {
+    if (signal?.aborted || isAbortError(error)) {
       throw createAbortError(error);
     }
     throw createNetworkError("Failed to fetch suggestions", error);
   }
+
+  throwIfAborted(signal);
 
   if (!response.ok) {
     throw createHttpError(response.status, "Failed to fetch suggestions");
@@ -96,11 +110,13 @@ export async function fetchSuggestions(term: string): Promise<Suggestion[]> {
   try {
     payload = await response.json();
   } catch (error) {
-    if (isAbortError(error)) {
+    if (signal?.aborted || isAbortError(error)) {
       throw createAbortError(error);
     }
     throw createInvalidResponseError("Failed to fetch suggestions", error);
   }
+
+  throwIfAborted(signal);
 
   return parseSuggestions(payload);
 }

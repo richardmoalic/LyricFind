@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import Suggestion from "@/components/Suggestion/Suggestion";
+import SuggestionError from "@/components/Suggestion/SuggestionError";
 import { useSuggestions } from "@/components/Suggestion/useSuggestions";
 import { handleSearch } from "@/utils/handleSearch";
 import type {
@@ -34,9 +35,16 @@ function SearchBar({ onSearch }: SearchBarProps) {
 
   const term =
     activeField === "artist" ? artist : activeField === "song" ? song : "";
-  const suggestions = useSuggestions(term);
+  const { suggestions, error: suggestionError } = useSuggestions(term);
+  const visibleSuggestionError =
+    activeField !== null && !dismissed && term.trim().length > 0
+      ? suggestionError
+      : null;
   const showSuggestions =
-    !dismissed && activeField !== null && suggestions.length > 0;
+    !dismissed &&
+    activeField !== null &&
+    suggestions.length > 0 &&
+    visibleSuggestionError === null;
 
   const clearHighlight = () => {
     setHighlightedIndex(-1);
@@ -95,7 +103,7 @@ function SearchBar({ onSearch }: SearchBarProps) {
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {
-      if (suggestions.length > 0) {
+      if (suggestions.length > 0 || visibleSuggestionError !== null) {
         event.preventDefault();
         setDismissed(true);
         setHighlightedIndex(-1);
@@ -104,7 +112,7 @@ function SearchBar({ onSearch }: SearchBarProps) {
     }
 
     if (event.key === "ArrowDown") {
-      if (suggestions.length === 0) {
+      if (suggestions.length === 0 || visibleSuggestionError !== null) {
         return;
       }
       event.preventDefault();
@@ -120,7 +128,7 @@ function SearchBar({ onSearch }: SearchBarProps) {
     }
 
     if (event.key === "ArrowUp") {
-      if (suggestions.length === 0) {
+      if (suggestions.length === 0 || visibleSuggestionError !== null) {
         return;
       }
       event.preventDefault();
@@ -204,7 +212,9 @@ function SearchBar({ onSearch }: SearchBarProps) {
         />
         <button type="submit">Search</button>
       </form>
-      {showSuggestions ? (
+      {visibleSuggestionError ? (
+        <SuggestionError error={visibleSuggestionError} />
+      ) : showSuggestions ? (
         <Suggestion
           suggestions={suggestions}
           highlightedIndex={highlightedIndex}

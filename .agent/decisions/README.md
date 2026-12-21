@@ -21,3 +21,4 @@ decision: `NNNN-kebab-title.md`.
 | [0004](0004-open-questions.md) | Open questions | Open |
 | [0005](0005-search-suggestion-strategy.md) | Search-suggestion strategy — `/suggest` for discovery, `/v1` for lyrics | Accepted |
 | [0006](0006-tool-versioning-strategy.md) | Tool versioning strategy — three layers, one source each | Accepted |
+| [0007](0007-api-error-classification.md) | Centralized API error classification and cancellation-safe handling | Accepted |

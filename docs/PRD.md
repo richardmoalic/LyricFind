@@ -148,7 +148,8 @@ GET https://api.lyrics.ovh/v1/{artist}/{title}
 
 `/suggest` returns no lyrics, so `/v1` is required for the lyrics text. Both
 endpoints are public and unauthenticated; parse defensively and map failures per
-FR-8.
+FR-8 through the centralized error classification module (ADR-0007), keeping
+cancellation errors distinct and raw provider details internal.
 
 ### 6.4 Structure
 
@@ -158,6 +159,7 @@ src/
   App.tsx             # search state, layout
   types.ts            # Search, LyricsResponse, Suggestion
   utils/handleSearch.ts
+  utils/errors.ts       # API error classification (ADR-0007)
   components/
     SearchBar/        # inputs + submit
     Suggestion/       # /suggest dropdown
@@ -170,9 +172,11 @@ playwright/           # e2e specs
 
 ## 7. Quality & Testing
 
-- **Unit/component (Vitest):** `handleSearch`, `SearchBar`, `Suggestion`
-  (debounce, prefill, keyboard), `Query` (encoded URL, loading, success,
-  404/500/missing/rejected, recovery), `ErrorFallback`, `LoadingAnimation`.
+- **Unit/component (Vitest):** `handleSearch`, `errors` (status classification,
+  abort detection, message extraction), `SearchBar`, `Suggestion` (debounce,
+  prefill, keyboard), `Query` (encoded URL, loading, success,
+  404/500/missing/rejected, cancellation, recovery), `ErrorFallback`,
+  `LoadingAnimation`.
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid shows
   `No lyrics found`; suggestion dropdown prefills; recovery after error.
 - **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
@@ -203,3 +207,4 @@ playwright/           # e2e specs
 - ADR-0004 — Open questions
 - ADR-0005 — Search-suggestion strategy
 - ADR-0006 — Tool versioning strategy
+- ADR-0007 — Centralized API error classification and cancellation-safe handling

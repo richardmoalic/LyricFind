@@ -1,4 +1,5 @@
 import type { Suggestion } from "@/types";
+import { sanitizeImageUrl } from "@/utils/imageUrl";
 import {
   createAbortError,
   createHttpError,
@@ -58,8 +59,8 @@ export function parseSuggestions(payload: unknown): Suggestion[] {
     }
 
     const rawAlbum = objectValue(raw.album);
-    const cover = nonEmptyString(rawAlbum?.cover_big);
-    const artistImage = nonEmptyString(rawArtist?.picture_medium);
+    const cover = sanitizeImageUrl(rawAlbum?.cover_big);
+    const artistImage = sanitizeImageUrl(rawArtist?.picture_medium);
     const duration =
       typeof raw.duration === "number" && Number.isFinite(raw.duration)
         ? raw.duration

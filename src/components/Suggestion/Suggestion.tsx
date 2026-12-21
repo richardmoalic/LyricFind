@@ -1,5 +1,6 @@
 import type { Suggestion as SuggestionItem } from "@/types";
 import { formatDuration } from "@/utils/formatDuration";
+import { sanitizeImageUrl } from "@/utils/imageUrl";
 import styles from "@/components/Suggestion/Suggestion.module.css";
 
 interface SuggestionProps {
@@ -28,6 +29,8 @@ function Suggestion({
     >
       {suggestions.map((suggestion, index) => {
         const duration = formatDuration(suggestion.duration);
+        const cover = sanitizeImageUrl(suggestion.cover);
+        const artistImage = sanitizeImageUrl(suggestion.artistImage);
         const isHighlighted = index === highlightedIndex;
 
         return (
@@ -45,10 +48,10 @@ function Suggestion({
             onClick={() => onSelect(suggestion)}
             onMouseEnter={() => onHighlight(index)}
           >
-            {suggestion.cover ? (
+            {cover ? (
               <img
                 className={styles.cover}
-                src={suggestion.cover}
+                src={cover}
                 alt=""
                 width={44}
                 height={44}
@@ -62,10 +65,10 @@ function Suggestion({
             <span className={styles.meta}>
               <span className={styles.title}>{suggestion.title}</span>
               <span className={styles.artistRow}>
-                {suggestion.artistImage ? (
+                {artistImage ? (
                   <img
                     className={styles.artistAvatar}
-                    src={suggestion.artistImage}
+                    src={artistImage}
                     alt=""
                     width={20}
                     height={20}

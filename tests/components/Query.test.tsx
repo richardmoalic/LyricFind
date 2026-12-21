@@ -102,6 +102,26 @@ describe("Query", () => {
     expect(screen.getByText("4:53")).toBeInTheDocument();
   });
 
+  it("does not render unsafe cover or artist image URLs", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ lyrics: "Some lyrics" })),
+    );
+
+    const { container } = renderWithQueryClient(
+      <Query
+        artistName="Michael Jackson"
+        trackName="Thriller"
+        cover="javascript:alert(1)"
+        artistImage="data:image/svg+xml,%3Csvg/%3E"
+      />,
+    );
+
+    expect(await screen.findByText("Some lyrics")).toBeInTheDocument();
+    expect(container.querySelectorAll("img")).toHaveLength(0);
+    expect(screen.getByText("♪")).toBeInTheDocument();
+  });
+
   it("maps a 404 response to No lyrics found", async () => {
     vi.stubGlobal(
       "fetch",

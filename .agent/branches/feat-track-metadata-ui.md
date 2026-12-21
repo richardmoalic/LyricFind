@@ -38,7 +38,7 @@ and deep-linkable results.
 
 - Confirm Deezer image URLs remain reachable over HTTPS in deployment.
 - Consider showing the 30-second preview only if playback enters scope.
-- Open a PR and merge when requested.
+- Await PR #4 review, checks, and merge.
 
 ## History snapshot
 
@@ -47,5 +47,5 @@ and deep-linkable results.
 - Commits:
   - `83efd59` `feat: show track duration and artist image in results`
   - `docs: record track metadata UI branch status` (this commit)
-- Status: all app gates green locally; changes committed locally and not yet
-  pushed.
+- Status: all app gates green locally; branch pushed to
+  `origin/feat/track-metadata-ui`; PR #4 open.

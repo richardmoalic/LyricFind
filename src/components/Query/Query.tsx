@@ -3,6 +3,14 @@ import { ErrorBoundary } from "react-error-boundary";
 import LoadingAnimation from "@/components/LoadingAnimation/LoadingAnimation";
 import ErrorFallback from "@/components/ErrorFallback/ErrorFallback";
 import type { LyricsResponse } from "@/types";
+import {
+  createAbortError,
+  createHttpError,
+  createInvalidResponseError,
+  createMissingDataError,
+  createNetworkError,
+  isAbortError,
+} from "@/utils/errors";
 import { formatDuration } from "@/utils/formatDuration";
 import styles from "@/components/Query/Query.module.css";
 
@@ -26,25 +34,31 @@ async function fetchLyrics(
     response = await fetch(
       `${LYRICS_API_URL}${encodeURIComponent(artistName)}/${encodeURIComponent(trackName)}`,
     );
-  } catch {
-    throw new Error("Failed to fetch lyrics");
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw createAbortError(error);
+    }
+    throw createNetworkError("Failed to fetch lyrics", error);
   }
 
   if (!response.ok) {
     if (response.status === 404) {
-      throw new Error("No lyrics found");
+      throw createHttpError(404, "No lyrics found");
     }
     if (response.status === 500) {
-      throw new Error("Internal Server Error");
+      throw createHttpError(500, "Internal Server Error");
     }
-    throw new Error("Failed to fetch lyrics");
+    throw createHttpError(response.status, "Failed to fetch lyrics");
   }
 
   let payload: unknown;
   try {
     payload = await response.json();
-  } catch {
-    throw new Error("Failed to fetch lyrics");
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw createAbortError(error);
+    }
+    throw createInvalidResponseError("Failed to fetch lyrics", error);
   }
 
   const lyrics =
@@ -53,7 +67,7 @@ async function fetchLyrics(
       : undefined;
 
   if (typeof lyrics !== "string" || lyrics.trim().length === 0) {
-    throw new Error("Data is missing");
+    throw createMissingDataError("Data is missing");
   }
 
   return { lyrics };

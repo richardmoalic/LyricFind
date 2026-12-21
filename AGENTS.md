@@ -51,6 +51,7 @@ propose an amendment or a superseding ADR first.
 | 0004 | Open questions (working defaults recorded) |
 | 0005 | Search-suggestion strategy — `/suggest` for discovery, `/v1` for lyrics |
 | 0006 | Tool versioning strategy — three layers, one source each |
+| 0007 | Centralized API error classification and cancellation-safe handling |
 
 ---
 
@@ -62,7 +63,7 @@ propose an amendment or a superseding ADR first.
 | UI | React 19 |
 | Build/dev | Vite 8 (alias `@` → `src`) |
 | Server state | TanStack Query v5 (`["trackLyrics", artist, song]`) |
-| Errors | `react-error-boundary` |
+| Errors | `react-error-boundary`; API failures classified by `src/utils/errors.ts` (ADR-0007) |
 | Styling | CSS Modules + global `index.css` |
 | Unit/component tests | Vitest + Testing Library + jest-dom |
 | E2E tests | Playwright |
@@ -97,6 +98,7 @@ src/main.tsx               # QueryClientProvider + App
 src/App.tsx                # search state and layout
 src/types.ts               # Search, LyricsResponse, Suggestion
 src/utils/handleSearch.ts  # trim + validation
+src/utils/errors.ts        # API error classification (ADR-0007)
 src/components/SearchBar/  # labelled inputs + submit
 src/components/Suggestion/ # /suggest dropdown
 src/components/Query/      # /v1 fetch and states
@@ -109,7 +111,7 @@ docs/PRD.md                # product requirements and scope
 .agent/branches/           # branch task lists and history snapshots
 ```
 
-Related ADRs: 0002, 0005.
+Related ADRs: 0002, 0005, 0007.
 
 ---
 
@@ -137,7 +139,7 @@ These rules are mandatory.
    unless asked.
 10. **Never weaken tests or security to make a build pass.**
 
-Related ADRs: 0002, 0003, 0005, 0006.
+Related ADRs: 0002, 0003, 0005, 0006, 0007.
 
 ---
 
@@ -151,9 +153,10 @@ Related ADRs: 0002, 0003, 0005, 0006.
 - `gitleaks` scans staged changes in the local pre-commit hook; the `ci-gates`
   secret-scan gate scans history in CI.
 - Treat `/suggest` and `/v1` responses as untrusted; parse defensively and map
-  failures to specific error messages.
+  failures to specific error messages through the centralized error module
+  (`src/utils/errors.ts`, ADR-0007), keeping raw provider details internal.
 
-Related ADRs: 0003, 0005.
+Related ADRs: 0003, 0005, 0007.
 
 ---
 
@@ -162,10 +165,11 @@ Related ADRs: 0003, 0005.
 Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 §7.
 
-- **Unit/component (Vitest):** `handleSearch`, `SearchBar`, `Suggestion`
-  (debounce, prefill, keyboard navigation), `Query` (encoded URL, loading,
-  success, 404/500/missing/rejected, recovery), `ErrorFallback`,
-  `LoadingAnimation`.
+- **Unit/component (Vitest):** `handleSearch`, `errors` (status
+  classification, abort detection, message extraction), `SearchBar`,
+  `Suggestion` (debounce, prefill, keyboard navigation), `Query` (encoded URL,
+  loading, success, 404/500/missing/rejected, cancellation, recovery),
+  `ErrorFallback`, `LoadingAnimation`.
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid search
   shows `No lyrics found`; suggestion dropdown prefills; recovery after error.
 - Mock `fetch` in unit tests; intercept API routes in e2e tests so runs are
@@ -177,7 +181,7 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
 `pnpm run build`, and `pnpm exec playwright test` must pass.
 
-Related ADRs: 0002, 0005.
+Related ADRs: 0002, 0005, 0007.
 
 ---
 

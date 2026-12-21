@@ -142,6 +142,36 @@ describe("Query", () => {
     expect(await screen.findByText("Failed to fetch lyrics")).toBeInTheDocument();
   });
 
+  it.each([400, 429, 502, 503, 504])(
+    "maps HTTP %i to the generic failure message",
+    async (status) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(jsonResponse({}, { ok: false, status })),
+      );
+
+      renderWithQueryClient(<Query artistName="Artist" trackName="Song" />);
+
+      expect(
+        await screen.findByText("Failed to fetch lyrics"),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it("does not map an aborted request to Failed to fetch lyrics", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(
+        new DOMException("The operation was aborted.", "AbortError"),
+      ),
+    );
+
+    renderWithQueryClient(<Query artistName="Artist" trackName="Song" />);
+
+    expect(await screen.findByText("Something went wrong")).toBeInTheDocument();
+    expect(screen.queryByText("Failed to fetch lyrics")).not.toBeInTheDocument();
+  });
+
   it("maps network failures to Failed to fetch lyrics", async () => {
     vi.stubGlobal(
       "fetch",

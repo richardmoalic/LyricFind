@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import Query from "@/components/Query/Query";
@@ -136,6 +137,29 @@ describe("Query", () => {
       await screen.findByText("Oops something went wrong!"),
     ).toBeInTheDocument();
     expect(screen.getByText("No lyrics found")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Try again" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("retries a retryable failure when Try again is clicked", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({}, { ok: false, status: 500 }))
+      .mockResolvedValueOnce(jsonResponse({ lyrics: "Recovered lyrics" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+
+    renderWithQueryClient(
+      <Query artistName="Michael Jackson" trackName="Thriller" />,
+    );
+
+    expect(await screen.findByText("Internal Server Error")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("Recovered lyrics")).toBeInTheDocument();
+    expect(screen.queryByText("Internal Server Error")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("maps a 500 response to Internal Server Error", async () => {

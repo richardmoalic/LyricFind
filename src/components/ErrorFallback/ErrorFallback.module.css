@@ -22,3 +22,28 @@
   margin: 0;
   line-height: 1.5;
 }
+
+.retryButton {
+  margin-top: 0.9rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #991b1b;
+  border-radius: 9px;
+  background-color: #991b1b;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.retryButton:hover {
+  background-color: #7f1d1d;
+}
+
+.retryButton:focus-visible {
+  outline: 3px solid #7f1d1d;
+  outline-offset: 2px;
+}

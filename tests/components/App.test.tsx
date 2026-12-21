@@ -129,6 +129,31 @@ describe("App", () => {
     expect(screen.queryByText("No lyrics found")).not.toBeInTheDocument();
   });
 
+  it("recovers from a retryable lyrics error with Try again", async () => {
+    let lyricsCalls = 0;
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/v1/")) {
+        lyricsCalls += 1;
+        if (lyricsCalls === 1) {
+          return Promise.resolve(jsonResponse({}, { ok: false, status: 500 }));
+        }
+        return Promise.resolve(jsonResponse({ lyrics: "Recovered lyrics" }));
+      }
+      return Promise.resolve(jsonResponse({ data: [] }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    renderWithQueryClient(<App />);
+
+    await searchFor(user, "Michael Jackson", "Thriller");
+    expect(await screen.findByText("Internal Server Error")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Recovered lyrics")).toBeInTheDocument();
+    expect(screen.queryByText("Internal Server Error")).not.toBeInTheDocument();
+  });
+
   it("refetches when retrying the same search after an error", async () => {
     let lyricsCalls = 0;
     const fetchMock = vi.fn((input: RequestInfo | URL) => {

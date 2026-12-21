@@ -1,9 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/utils/errors";
 import {
   fetchSuggestions,
   parseSuggestions,
   SUGGEST_API_URL,
 } from "@/utils/suggestions";
+
+async function captureError(promise: Promise<unknown>): Promise<unknown> {
+  try {
+    await promise;
+  } catch (error) {
+    return error;
+  }
+  throw new Error("Expected promise to reject");
+}
 
 describe("parseSuggestions", () => {
   it("maps a valid Deezer suggestion payload", () => {
@@ -94,5 +104,81 @@ describe("fetchSuggestions", () => {
     await expect(fetchSuggestions("Thriller")).rejects.toThrow(
       "Failed to fetch suggestions",
     );
+  });
+
+  it("classifies HTTP failures with status metadata", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 503 }),
+    );
+
+    const error = await captureError(fetchSuggestions("Thriller"));
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      kind: "service-unavailable",
+      status: 503,
+      retryable: true,
+    });
+    expect((error as ApiError).message).toBe("Failed to fetch suggestions");
+  });
+
+  it("classifies network failures as retryable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new TypeError("Failed to fetch")),
+    );
+
+    const error = await captureError(fetchSuggestions("Thriller"));
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      kind: "network",
+      status: null,
+      retryable: true,
+    });
+    expect((error as ApiError).message).toBe("Failed to fetch suggestions");
+  });
+
+  it("classifies malformed JSON responses as invalid responses", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new SyntaxError("Unexpected token");
+        },
+      }),
+    );
+
+    const error = await captureError(fetchSuggestions("Thriller"));
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      kind: "invalid-response",
+      status: null,
+      retryable: false,
+    });
+    expect((error as ApiError).message).toBe("Failed to fetch suggestions");
+  });
+
+  it("preserves cancellation without reporting a fetch failure", async () => {
+    const abortError = new DOMException(
+      "The operation was aborted.",
+      "AbortError",
+    );
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(abortError));
+
+    const error = await captureError(fetchSuggestions("Thriller"));
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      kind: "aborted",
+      status: null,
+      retryable: false,
+    });
+    expect((error as ApiError).message).toBe("Request was cancelled");
+    expect((error as ApiError).cause).toBe(abortError);
   });
 });

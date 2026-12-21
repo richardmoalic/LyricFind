@@ -1,4 +1,11 @@
 import type { Suggestion } from "@/types";
+import {
+  createAbortError,
+  createHttpError,
+  createInvalidResponseError,
+  createNetworkError,
+  isAbortError,
+} from "@/utils/errors";
 
 export const SUGGEST_API_URL = "https://api.lyrics.ovh/suggest/";
 const MAX_SUGGESTIONS = 10;
@@ -70,13 +77,30 @@ export function parseSuggestions(payload: unknown): Suggestion[] {
 }
 
 export async function fetchSuggestions(term: string): Promise<Suggestion[]> {
-  const response = await fetch(
-    `${SUGGEST_API_URL}${encodeURIComponent(term)}`,
-  );
+  let response: Response;
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch suggestions");
+  try {
+    response = await fetch(`${SUGGEST_API_URL}${encodeURIComponent(term)}`);
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw createAbortError(error);
+    }
+    throw createNetworkError("Failed to fetch suggestions", error);
   }
 
-  return parseSuggestions(await response.json());
+  if (!response.ok) {
+    throw createHttpError(response.status, "Failed to fetch suggestions");
+  }
+
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw createAbortError(error);
+    }
+    throw createInvalidResponseError("Failed to fetch suggestions", error);
+  }
+
+  return parseSuggestions(payload);
 }

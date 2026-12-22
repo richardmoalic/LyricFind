@@ -54,10 +54,9 @@ Out of scope:
 
 - Base: `main` at `54d79b7` (`ci: scope mutation testing to pull request diffs (#14)`)
 - Branch: `test/expand-mutation-scope`
-- Commits on branch: `86fa248` (`test: expand mutation scope to components and close survivor gaps`) + task snapshot refresh
-- PR: [#16](https://github.com/richardmoalic/LyricFind/pull/16) — open, awaiting user review/merge decision
-- Status: all local gates green; clean expanded mutation pass 97.64%; remote CI green
-  - quality, build, scan, secret-scan, Trivy, diff-scoped mutation pass (52s)
-  - e2e passed on attempt 2 (1m31s) after the first runner hung in Playwright system-dependency installation; canceled and rerun without code changes
-- Related: responsive UI/UX PR [#15](https://github.com/richardmoalic/LyricFind/pull/15) remains open and green; docs overlap between #15 and #16
+- Commits on branch: `86fa248` (`test: expand mutation scope to components and close survivor gaps`), `11fa38b` (`docs: record mutation expansion PR validation`), `c59bdcd` (`chore: merge main into test/expand-mutation-scope`)
+- PR: [#16](https://github.com/richardmoalic/LyricFind/pull/16) — open, awaiting final green CI and merge
+- Dependency: responsive UI/UX PR [#15](https://github.com/richardmoalic/LyricFind/pull/15) merged to `main` as `e432ad5`; docs conflicts in `AGENTS.md`, `docs/PRD.md`, and `.agent/decisions/README.md` resolved preserving ADRs 0016 and 0017
+- Local gates after merge: typecheck, lint, coverage (16 files/157 tests), and build passed
+- Validation history: clean expanded mutation pass 97.64%; earlier remote CI green; final merge-state CI in progress
 - Release: no v1 tag/release created; explicit user approval still required

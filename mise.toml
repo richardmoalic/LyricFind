@@ -36,6 +36,16 @@ description = "Run ESLint"
 depends = ["deps"]
 run = "pnpm run lint"
 
+[tasks."mutation"]
+description = "Run mutation tests locally (incremental)"
+depends = ["deps"]
+run = "pnpm run test:mutation"
+
+[tasks."ci:mutation"]
+description = "Run a full mutation test pass"
+depends = ["deps"]
+run = "pnpm run test:mutation:full"
+
 [tasks."lint:typos"]
 description = "Check spelling"
 run = "typos --config _typos.toml"

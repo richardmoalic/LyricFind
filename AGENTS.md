@@ -55,6 +55,8 @@ propose an amendment or a superseding ADR first.
 | 0008 | Suggestion request cancellation and suggestion error state |
 | 0009 | Untrusted image URL scheme validation |
 | 0010 | Error-boundary reset and retry affordance |
+| 0011 | Coverage gate and consumer-owned E2E workflow |
+| 0012 | Scheduled mutation testing with StrykerJS |
 
 ---
 
@@ -70,12 +72,13 @@ propose an amendment or a superseding ADR first.
 | Styling | CSS Modules + global `index.css` |
 | Unit/component tests | Vitest + Testing Library + jest-dom |
 | E2E tests | Playwright |
+| Mutation tests | StrykerJS + `@stryker-mutator/vitest-runner` |
 | Package manager | pnpm 12 |
 | Lint | ESLint 9 flat config |
 | Tool substrate | `mise` via a committed `bin/mise` wrapper (ADR-0006) |
-| CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E workflow (ADR-0011) |
+| CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E and mutation workflows (ADR-0011, ADR-0012) |
 
-Related ADRs: 0001, 0002, 0006, 0011.
+Related ADRs: 0001, 0002, 0006, 0011, 0012.
 
 ---
 
@@ -183,6 +186,10 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
   shows `No lyrics found`; suggestion dropdown prefills; suggestion error alert
   keeps direct search usable; recovery after error and manual retry; unsafe
   image URLs are not rendered with intercepted HTTPS image fixtures.
+- **Mutation (StrykerJS):** scheduled/manual mutation pass scoped to
+  `src/utils/**/*.ts` and `src/components/Query/**/*.tsx`, with thresholds in
+  `stryker.config.json`. It complements coverage by checking assertion
+  strength; it initially runs nightly rather than blocking pull requests.
 - Mock `fetch` in unit tests; intercept API routes in e2e tests so runs are
   deterministic. No real network calls in tests.
 - Use a fresh `QueryClient` per test with retries disabled.
@@ -195,8 +202,10 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 `src/components/Query/**`, and `src/components/SearchBar/**`), `pnpm run build`,
 and `pnpm exec playwright test` must pass. `ci-gates` enforces coverage through
 `ci:test`; the consumer-owned `e2e` workflow runs Playwright in CI (ADR-0011).
+Mutation testing runs in the consumer-owned `mutation` workflow nightly and on
+manual dispatch with Stryker thresholds in `stryker.config.json` (ADR-0012).
 
-Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011.
+Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012.
 
 ---
 
@@ -211,6 +220,8 @@ pnpm run build
 pnpm run lint
 pnpm test -- --run
 pnpm run test:coverage -- --run
+pnpm run test:mutation
+pnpm run test:mutation:full
 pnpm exec playwright test
 ```
 
@@ -231,6 +242,7 @@ Tool substrate (ADR-0006; once bootstrapped):
 ./bin/mise run ci:build
 ./bin/mise run ci:test
 ./bin/mise run ci:e2e
+./bin/mise run ci:mutation
 ./bin/mise run ci:lint
 ```
 

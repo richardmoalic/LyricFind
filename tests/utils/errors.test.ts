@@ -33,9 +33,16 @@ describe("classifyHttpStatus", () => {
 describe("error factories", () => {
   const cause = new Error("root cause");
 
-  it("derives retryability from the error kind when not supplied", () => {
-    expect(new ApiError("network", "Network failure").retryable).toBe(true);
+  it.each(["network", "rate-limited", "server-error", "service-unavailable"] as const)(
+    "derives retryability for %s when not supplied",
+    (kind) => {
+      expect(new ApiError(kind, "Retryable failure").retryable).toBe(true);
+    },
+  );
+
+  it("derives non-retryability from the error kind when not supplied", () => {
     expect(new ApiError("not-found", "No lyrics found").retryable).toBe(false);
+    expect(new ApiError("missing-data", "Data is missing").retryable).toBe(false);
   });
 
   it("creates HTTP errors with status and classification metadata", () => {
@@ -136,7 +143,11 @@ describe("getUserMessage", () => {
   });
 
   it("hides aborted errors behind a generic message", () => {
+    const namedAbortError = new Error("Aborted");
+    namedAbortError.name = "AbortError";
+
     expect(getUserMessage(createAbortError())).toBe("Something went wrong");
+    expect(getUserMessage(namedAbortError)).toBe("Something went wrong");
     expect(
       getUserMessage(new DOMException("Aborted", "AbortError")),
     ).toBe("Something went wrong");

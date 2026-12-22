@@ -73,9 +73,9 @@ propose an amendment or a superseding ADR first.
 | Package manager | pnpm 12 |
 | Lint | ESLint 9 flat config |
 | Tool substrate | `mise` via a committed `bin/mise` wrapper (ADR-0006) |
-| CI/CD | `ci-gates` non-container pipeline (ADR-0001) |
+| CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E workflow (ADR-0011) |
 
-Related ADRs: 0001, 0002, 0006.
+Related ADRs: 0001, 0002, 0006, 0011.
 
 ---
 
@@ -189,10 +189,13 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 - Prefer accessible queries (`getByLabelText`, `getByRole`) over test IDs.
 - Add a regression test for every bug fix where practical.
 
-**Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
-`pnpm run build`, and `pnpm exec playwright test` must pass.
+**Gates:** `tsc --noEmit`, `pnpm run lint`,
+`pnpm run test:coverage -- --run` (global thresholds: statements 90, branches
+85, functions 95, lines 90), `pnpm run build`, and
+`pnpm exec playwright test` must pass. `ci-gates` enforces coverage through
+`ci:test`; the consumer-owned `e2e` workflow runs Playwright in CI (ADR-0011).
 
-Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010.
+Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011.
 
 ---
 
@@ -206,7 +209,7 @@ pnpm run dev
 pnpm run build
 pnpm run lint
 pnpm test -- --run
-pnpm run test:coverage
+pnpm run test:coverage -- --run
 pnpm exec playwright test
 ```
 
@@ -226,6 +229,7 @@ Tool substrate (ADR-0006; once bootstrapped):
 ./bin/mise lock
 ./bin/mise run ci:build
 ./bin/mise run ci:test
+./bin/mise run ci:e2e
 ./bin/mise run ci:lint
 ```
 

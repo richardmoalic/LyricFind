@@ -25,3 +25,4 @@ decision: `NNNN-kebab-title.md`.
 | [0008](0008-suggestion-cancellation-error-ui.md) | Suggestion request cancellation and suggestion error state | Accepted |
 | [0009](0009-image-url-scheme-validation.md) | Untrusted image URL scheme validation | Accepted |
 | [0010](0010-error-boundary-reset-retry.md) | Error-boundary reset and retry affordance | Accepted |
+| [0011](0011-coverage-gate-and-e2e-workflow.md) | Enforce coverage in `ci:test` and run E2E in consumer CI | Accepted |

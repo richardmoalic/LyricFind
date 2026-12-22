@@ -33,8 +33,9 @@ jobs:
 ```
 
 `mise.toml` tasks: `ci:build` → `pnpm run build`, `ci:test` →
-`pnpm test -- --run`, `ci:lint` → `pnpm run lint`; baseline included via
-`git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=v1`.
+`pnpm run test:coverage -- --run` (amended by ADR-0011), `ci:lint` →
+`pnpm run lint`, and `ci:e2e` → `pnpm run test:e2e` (ADR-0011); baseline
+included via `git::https://github.com/richardmoalic/ci-gates.git//mise/ci.toml?ref=v1`.
 Runtime tools (Node, pnpm) are declared in LyricFind's own `mise.toml` — see
 ADR-0006 for the three-layer tool-versioning model.
 
@@ -47,6 +48,8 @@ local and CI identical across architectures.
 ## Consequences
 
 - LyricFind tracks `ci-gates` releases via Renovate and `mise.lock`.
+- ADR-0011 extends this decision with a consumer-owned E2E workflow; the shared
+  `ci-gates` pipeline remains unchanged.
 - Container publishing (attest/verify/publish) is out of scope; adopting it
   later requires `pipeline.yml@v1` and `packages`/`id-token` permissions.
 - Read `ci-gates` ADRs before changing adopted pipeline behavior.

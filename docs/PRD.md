@@ -200,8 +200,12 @@ playwright/           # e2e specs
   `No lyrics found`; suggestion dropdown prefills; suggestion error alert keeps
   direct search usable; recovery after error and manual retry; unsafe image URLs
   are not rendered.
-- **Gates:** `tsc --noEmit`, `pnpm run lint`, `pnpm test -- --run`,
-  `pnpm run build`, `pnpm exec playwright test` all green.
+- **Gates:** `tsc --noEmit`, `pnpm run lint`,
+  `pnpm run test:coverage -- --run` (global thresholds: statements 90, branches
+  85, functions 95, lines 90), `pnpm run build`, and
+  `pnpm exec playwright test` all green. `ci-gates` runs coverage through
+  `ci:test`; the consumer-owned `e2e` workflow runs Playwright in CI
+  (ADR-0011).
 
 ## 8. Release Criteria
 
@@ -209,7 +213,8 @@ playwright/           # e2e specs
 - [ ] Acceptance criteria met; unit + e2e suites pass.
 - [ ] Type-check, lint, and production build pass.
 - [ ] Accessibility checklist and 320 px mobile smoke test verified.
-- [ ] `ci-gates` non-container pipeline green on `main`.
+- [ ] `ci-gates` non-container pipeline and consumer `e2e` workflow green on
+  `main`.
 
 ## 9. Future Enhancements
 
@@ -232,3 +237,4 @@ playwright/           # e2e specs
 - ADR-0008 — Suggestion request cancellation and suggestion error state
 - ADR-0009 — Untrusted image URL scheme validation
 - ADR-0010 — Error-boundary reset and retry affordance
+- ADR-0011 — Enforce coverage in `ci:test` and run E2E in consumer CI

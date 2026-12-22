@@ -39,10 +39,15 @@ lockfile_platforms = ["linux-x64", "linux-arm64", "macos-x64", "macos-arm64"]
 [tasks."ci:build"]
 run = "pnpm run build"
 [tasks."ci:test"]
-run = "pnpm test -- --run"
+run = "pnpm run test:coverage -- --run"
+[tasks."ci:e2e"]
+run = "pnpm run test:e2e"
 [tasks."ci:lint"]
 run = "pnpm run lint"
 ```
+
+Amended by ADR-0011: `ci:test` now enforces coverage thresholds and `ci:e2e`
+runs Playwright in the consumer-owned E2E workflow.
 
 Rules:
 

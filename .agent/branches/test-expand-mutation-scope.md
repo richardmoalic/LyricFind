@@ -45,18 +45,19 @@ Out of scope:
 
 ## Follow-ups
 
-- Responsive UI/UX PR remains separate.
-- Branch-protection required-check change remains a repository admin
-  follow-up after stability.
+- Responsive UI/UX PR #15 merged separately as `e432ad5`.
+- Branch-protection configuration is a repository-admin follow-up.
 - v1 release requires completed release checklist and explicit user approval.
 
 ## History snapshot
 
 - Base: `main` at `54d79b7` (`ci: scope mutation testing to pull request diffs (#14)`)
 - Branch: `test/expand-mutation-scope`
-- Commits on branch: `86fa248` (`test: expand mutation scope to components and close survivor gaps`), `11fa38b` (`docs: record mutation expansion PR validation`), `c59bdcd` (`chore: merge main into test/expand-mutation-scope`)
-- PR: [#16](https://github.com/richardmoalic/LyricFind/pull/16) — open, awaiting final green CI and merge
+- Commits on branch: `86fa248` (`test: expand mutation scope to components and close survivor gaps`), `11fa38b` (`docs: record mutation expansion PR validation`), `c59bdcd` (`chore: merge main into test/expand-mutation-scope`), `4bd0d8a` (`docs: note responsive merge and final validation state`)
+- PR: [#16](https://github.com/richardmoalic/LyricFind/pull/16) — reviewed and merged
+- Merge: squash-merged to `main` as `6690a9f`; remote branch deleted;
+  post-merge `ci` and `e2e` workflows passed
 - Dependency: responsive UI/UX PR [#15](https://github.com/richardmoalic/LyricFind/pull/15) merged to `main` as `e432ad5`; docs conflicts in `AGENTS.md`, `docs/PRD.md`, and `.agent/decisions/README.md` resolved preserving ADRs 0016 and 0017
 - Local gates after merge: typecheck, lint, coverage (16 files/157 tests), and build passed
-- Validation history: clean expanded mutation pass 97.64%; earlier remote CI green; final merge-state CI in progress
-- Release: no v1 tag/release created; explicit user approval still required
+- Validation history: clean expanded mutation pass 97.64%; PR CI checks green
+- Status: merged; no v1 tag/release created; explicit user approval still required

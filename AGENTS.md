@@ -57,6 +57,7 @@ propose an amendment or a superseding ADR first.
 | 0010 | Error-boundary reset and retry affordance |
 | 0011 | Coverage gate and consumer-owned E2E workflow |
 | 0012 | Scheduled mutation testing with StrykerJS |
+| 0013 | Automated WCAG 2.1 AA checks and cross-browser/mobile E2E |
 
 ---
 
@@ -71,14 +72,15 @@ propose an amendment or a superseding ADR first.
 | Errors | `react-error-boundary`; API failures classified by `src/utils/errors.ts` (ADR-0007) |
 | Styling | CSS Modules + global `index.css` |
 | Unit/component tests | Vitest + Testing Library + jest-dom |
-| E2E tests | Playwright |
+| E2E tests | Playwright across Chromium, Firefox, WebKit, Pixel 7, and iPhone 13 (ADR-0013) |
+| Accessibility tests | `@axe-core/playwright` WCAG 2.1 AA scans (ADR-0013) |
 | Mutation tests | StrykerJS + `@stryker-mutator/vitest-runner` |
 | Package manager | pnpm 12 |
 | Lint | ESLint 9 flat config |
 | Tool substrate | `mise` via a committed `bin/mise` wrapper (ADR-0006) |
 | CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E and mutation workflows (ADR-0011, ADR-0012) |
 
-Related ADRs: 0001, 0002, 0006, 0011, 0012.
+Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013.
 
 ---
 
@@ -112,7 +114,7 @@ src/components/Query/      # /v1 fetch, states, resettable error boundary (ADR-0
 src/components/LoadingAnimation/
 src/components/ErrorFallback/ # error message + retry action (ADR-0010)
 tests/                     # Vitest + Testing Library
-playwright/                # e2e specs
+playwright/                # e2e + WCAG 2.1 AA specs (ADR-0013)
 docs/PRD.md                # product requirements and scope
 .agent/decisions/          # ADRs (authoritative)
 .agent/branches/           # branch task lists and history snapshots
@@ -185,7 +187,13 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid search
   shows `No lyrics found`; suggestion dropdown prefills; suggestion error alert
   keeps direct search usable; recovery after error and manual retry; unsafe
-  image URLs are not rendered with intercepted HTTPS image fixtures.
+  image URLs are not rendered with intercepted HTTPS image fixtures; 320 px
+  layout has no horizontal scroll. Projects cover desktop Chromium, Firefox,
+  WebKit, mobile Chrome (`Pixel 7`), and mobile Safari (`iPhone 13`).
+- **Accessibility (axe-core in Playwright):** WCAG 2.1 AA tag scans
+  (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) cover idle, open suggestions,
+  suggestion error alert, loading, success with metadata, and retryable API
+  error states in every browser project (ADR-0013).
 - **Mutation (StrykerJS):** scheduled/manual mutation pass scoped to
   `src/utils/**/*.ts` and `src/components/Query/**/*.tsx`, with thresholds in
   `stryker.config.json`. It complements coverage by checking assertion
@@ -200,12 +208,14 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 `pnpm run test:coverage -- --run` (global thresholds: statements 95, branches
 94, functions 98, lines 95; per-glob floors for `src/utils/**`,
 `src/components/Query/**`, and `src/components/SearchBar/**`), `pnpm run build`,
-and `pnpm exec playwright test` must pass. `ci-gates` enforces coverage through
-`ci:test`; the consumer-owned `e2e` workflow runs Playwright in CI (ADR-0011).
+and `pnpm exec playwright test` must pass; Playwright runs across all five
+browser/mobile projects and includes axe accessibility scans (ADR-0013).
+`ci-gates` enforces coverage through `ci:test`; the consumer-owned `e2e`
+workflow runs Playwright in CI (ADR-0011, ADR-0013).
 Mutation testing runs in the consumer-owned `mutation` workflow nightly and on
 manual dispatch with Stryker thresholds in `stryker.config.json` (ADR-0012).
 
-Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012.
+Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012, 0013.
 
 ---
 

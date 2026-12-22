@@ -122,7 +122,8 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
 | Errors | `react-error-boundary` ^5.0.0 |
 | Styling | CSS Modules + global `index.css` |
 | Unit/component tests | Vitest ^5.1.2 + Testing Library + jest-dom |
-| E2E tests | Playwright (latest) |
+| E2E tests | Playwright across Chromium, Firefox, WebKit, and mobile Chrome/Safari (ADR-0013) |
+| Accessibility automation | `@axe-core/playwright` WCAG 2.1 AA scans (ADR-0013) |
 | Mutation tests | StrykerJS + `@stryker-mutator/vitest-runner` |
 | Package manager | pnpm ^12.0.0 |
 | Lint | ESLint ^9.19.0 flat config |
@@ -185,7 +186,7 @@ src/
     LoadingAnimation/
     ErrorFallback/    # error message + retry action
 tests/                # Vitest + Testing Library
-playwright/           # e2e specs
+playwright/           # E2E + WCAG 2.1 AA specs (ADR-0013)
 stryker.config.json   # mutation testing configuration (ADR-0012)
 ```
 
@@ -201,7 +202,12 @@ stryker.config.json   # mutation testing configuration (ADR-0012)
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid shows
   `No lyrics found`; suggestion dropdown prefills; suggestion error alert keeps
   direct search usable; recovery after error and manual retry; unsafe image URLs
-  are not rendered.
+  are not rendered. Runs on desktop Chromium, Firefox, WebKit, mobile Chrome
+  (`Pixel 7`), and mobile Safari (`iPhone 13`), including the 320 px overflow
+  check (ADR-0013).
+- **Accessibility (`@axe-core/playwright`):** WCAG 2.1 AA tag scans cover idle,
+  open suggestions, suggestion error, loading, lyrics with metadata, and
+  retryable API error states in every browser/mobile project (ADR-0013).
 - **Mutation (StrykerJS):** scheduled/manual mutation pass scoped to
   `src/utils/**/*.ts` and `src/components/Query/**/*.tsx`; thresholds live in
   `stryker.config.json` and the HTML/JSON report is uploaded by the consumer
@@ -212,8 +218,9 @@ stryker.config.json   # mutation testing configuration (ADR-0012)
   `src/components/Query/**`, and `src/components/SearchBar/**`),
   `pnpm run build`, and `pnpm exec playwright test` all green. `ci-gates` runs
   coverage through `ci:test`; the consumer-owned `e2e` workflow runs Playwright
-  in CI (ADR-0011), and the consumer-owned `mutation` workflow runs StrykerJS
-  nightly/manually (ADR-0012).
+  in CI across all five projects and accessibility scans (ADR-0011, ADR-0013),
+  and the consumer-owned `mutation` workflow runs StrykerJS nightly/manually
+  (ADR-0012).
 
 ## 8. Release Criteria
 
@@ -247,3 +254,4 @@ stryker.config.json   # mutation testing configuration (ADR-0012)
 - ADR-0010 — Error-boundary reset and retry affordance
 - ADR-0011 — Enforce coverage in `ci:test` and run E2E in consumer CI
 - ADR-0012 — Add scheduled mutation testing with StrykerJS
+- ADR-0013 — Automate WCAG 2.1 AA checks and run E2E across browsers and mobile

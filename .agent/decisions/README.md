@@ -27,3 +27,4 @@ decision: `NNNN-kebab-title.md`.
 | [0010](0010-error-boundary-reset-retry.md) | Error-boundary reset and retry affordance | Accepted |
 | [0011](0011-coverage-gate-and-e2e-workflow.md) | Enforce coverage in `ci:test` and run E2E in consumer CI | Accepted |
 | [0012](0012-mutation-testing.md) | Add scheduled mutation testing with StrykerJS | Accepted |
+| [0013](0013-accessibility-browser-e2e.md) | Automate WCAG 2.1 AA checks and run E2E across browsers and mobile | Accepted |

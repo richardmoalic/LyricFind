@@ -24,7 +24,7 @@
   "cleanTempDir": "always",
   "thresholds": {
     "high": 95,
-    "low": 90,
+    "low": 92,
     "break": 90
   }
 }

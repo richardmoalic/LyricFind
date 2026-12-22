@@ -27,7 +27,7 @@ gaps were closed.
    full pass measured 94.64% (351 killed, 20 timed out, 21 survived, 0
    no-coverage, 0 errors); an incremental pass measured 93.62% due to timeout
    classification variance.
-4. Set Stryker thresholds to high 95, low 90, and break 90 so the current
+4. Set Stryker thresholds to high 95, low 92, and break 90 so the current
    baseline passes while a meaningful regression fails the scheduled run.
 5. Provide `pnpm run test:mutation` (incremental) and
    `pnpm run test:mutation:full` (forced), with the corresponding

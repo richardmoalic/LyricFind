@@ -58,5 +58,6 @@ Out of scope:
 
 - Base: `main` at `1157f98` (`test: close coverage gaps and raise thresholds (#10)`)
 - Branch: `test/mutation-testing`
-- Commits on branch: `test: add scheduled mutation testing`
+- Commits on branch: `test: add scheduled mutation testing`,
+  `fix: align mutation thresholds`
 - Status: implementation in progress

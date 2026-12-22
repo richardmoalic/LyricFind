@@ -58,6 +58,7 @@ propose an amendment or a superseding ADR first.
 | 0011 | Coverage gate and consumer-owned E2E workflow |
 | 0012 | Scheduled mutation testing with StrykerJS |
 | 0013 | Automated WCAG 2.1 AA checks and cross-browser/mobile E2E |
+| 0014 | Cache Playwright browsers in the consumer E2E workflow |
 
 ---
 
@@ -80,7 +81,7 @@ propose an amendment or a superseding ADR first.
 | Tool substrate | `mise` via a committed `bin/mise` wrapper (ADR-0006) |
 | CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E and mutation workflows (ADR-0011, ADR-0012) |
 
-Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013.
+Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013, 0014.
 
 ---
 
@@ -211,11 +212,13 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 and `pnpm exec playwright test` must pass; Playwright runs across all five
 browser/mobile projects and includes axe accessibility scans (ADR-0013).
 `ci-gates` enforces coverage through `ci:test`; the consumer-owned `e2e`
-workflow runs Playwright in CI (ADR-0011, ADR-0013).
-Mutation testing runs in the consumer-owned `mutation` workflow nightly and on
-manual dispatch with Stryker thresholds in `stryker.config.json` (ADR-0012).
+workflow runs Playwright in CI and caches browser binaries by lockfile/workflow
+hash while always installing system dependencies (ADR-0011, ADR-0013,
+ADR-0014). Mutation testing runs in the consumer-owned `mutation` workflow
+nightly and on manual dispatch with Stryker thresholds in `stryker.config.json`
+(ADR-0012).
 
-Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012, 0013.
+Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014.
 
 ---
 

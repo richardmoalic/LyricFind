@@ -219,6 +219,7 @@ stryker.config.json   # mutation testing configuration (ADR-0012)
   `pnpm run build`, and `pnpm exec playwright test` all green. `ci-gates` runs
   coverage through `ci:test`; the consumer-owned `e2e` workflow runs Playwright
   in CI across all five projects and accessibility scans (ADR-0011, ADR-0013),
+  with Playwright browser caching keyed by lockfile/workflow hash (ADR-0014),
   and the consumer-owned `mutation` workflow runs StrykerJS nightly/manually
   (ADR-0012).
 
@@ -255,3 +256,4 @@ stryker.config.json   # mutation testing configuration (ADR-0012)
 - ADR-0011 — Enforce coverage in `ci:test` and run E2E in consumer CI
 - ADR-0012 — Add scheduled mutation testing with StrykerJS
 - ADR-0013 — Automate WCAG 2.1 AA checks and run E2E across browsers and mobile
+- ADR-0014 — Cache Playwright browsers in the consumer E2E workflow

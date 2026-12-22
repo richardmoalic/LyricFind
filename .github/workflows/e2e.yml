@@ -23,8 +23,8 @@ jobs:
         run: ./bin/mise install --locked
       - name: Install dependencies
         run: ./bin/mise run deps
-      - name: Install Playwright Chromium
-        run: ./bin/mise exec -- pnpm exec playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        run: ./bin/mise exec -- pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Run Playwright tests
         run: ./bin/mise run ci:e2e
       - name: Upload Playwright report

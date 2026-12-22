@@ -137,6 +137,37 @@ test("recovers after an error with a valid search", async ({ page }) => {
   await expect(page.getByText("No lyrics found")).toHaveCount(0);
 });
 
+test("retries a failed lyrics request with Try again", async ({ page }) => {
+  let attempt = 0;
+  await page.unroute("**/v1/**");
+  await page.route("**/v1/**", async (route) => {
+    attempt += 1;
+    if (attempt === 1) {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Internal Server Error" }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ lyrics }),
+    });
+  });
+
+  await page.getByLabel("Artist name").fill("Michael Jackson");
+  await page.getByLabel("Song name").fill("Thriller");
+  await page.getByRole("button", { name: "Search" }).click();
+
+  await expect(page.getByText("Internal Server Error")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect(page.getByText(/It's close to midnight/)).toBeVisible();
+  await expect(page.getByText("Internal Server Error")).toHaveCount(0);
+});
+
 test("shows a suggestion error alert without blocking direct search", async ({ page }) => {
   await page.unroute("**/suggest/**");
   await page.route("**/suggest/**", async (route) => {

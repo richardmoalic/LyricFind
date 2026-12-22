@@ -24,3 +24,4 @@ decision: `NNNN-kebab-title.md`.
 | [0007](0007-api-error-classification.md) | Centralized API error classification and cancellation-safe handling | Accepted |
 | [0008](0008-suggestion-cancellation-error-ui.md) | Suggestion request cancellation and suggestion error state | Accepted |
 | [0009](0009-image-url-scheme-validation.md) | Untrusted image URL scheme validation | Accepted |
+| [0010](0010-error-boundary-reset-retry.md) | Error-boundary reset and retry affordance | Accepted |

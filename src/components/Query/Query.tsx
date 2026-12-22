@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { ErrorBoundary } from "react-error-boundary";
 import LoadingAnimation from "@/components/LoadingAnimation/LoadingAnimation";
 import ErrorFallback from "@/components/ErrorFallback/ErrorFallback";
+import QueryErrorBoundary from "@/components/Query/QueryErrorBoundary";
 import type { LyricsResponse } from "@/types";
 import {
+  ApiError,
   createAbortError,
   createHttpError,
   createInvalidResponseError,
@@ -83,7 +84,7 @@ function Query({
 }: QueryProps) {
   const enabled = artistName.length > 0 && trackName.length > 0;
 
-  const { data, isPending, isError, error } = useQuery<
+  const { data, isPending, isError, error, refetch } = useQuery<
     LyricsResponse,
     Error
   >({
@@ -94,16 +95,24 @@ function Query({
     staleTime: 5 * 60 * 1000,
   });
 
+  const canRetry = !(error instanceof ApiError) || error.retryable;
+  const handleRetry = () => {
+    void refetch();
+  };
+
   const formattedDuration = formatDuration(duration ?? null);
   const safeCover = sanitizeImageUrl(cover);
   const safeArtistImage = sanitizeImageUrl(artistImage);
 
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
+    <QueryErrorBoundary resetKeys={[artistName, trackName]}>
       {!enabled ? null : isPending ? (
         <LoadingAnimation />
       ) : isError ? (
-        <ErrorFallback error={error} />
+        <ErrorFallback
+          error={error}
+          onRetry={canRetry ? handleRetry : undefined}
+        />
       ) : data ? (
         <section className={styles.result} aria-label="Lyrics result">
           <div className={styles.header}>
@@ -151,7 +160,7 @@ function Query({
           </div>
         </section>
       ) : null}
-    </ErrorBoundary>
+    </QueryErrorBoundary>
   );
 }
 

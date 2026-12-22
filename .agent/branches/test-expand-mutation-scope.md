@@ -30,7 +30,7 @@ Out of scope:
 - [x] Expand mutation scope and run clean full pass
 - [x] Update ADR/docs/task history
 - [x] Run gates and policy checks
-- [ ] Commit, push, open PR, and verify CI
+- [x] Commit, push, open PR, and verify CI — `86fa248`, PR #16; all checks green
 
 ## Checks
 
@@ -54,5 +54,10 @@ Out of scope:
 
 - Base: `main` at `54d79b7` (`ci: scope mutation testing to pull request diffs (#14)`)
 - Branch: `test/expand-mutation-scope`
-- Commits on branch: implementation commit pending; docs/validation ready
-- Status: all local gates green and clean expanded mutation pass 97.64%; PR/CI verification pending
+- Commits on branch: `86fa248` (`test: expand mutation scope to components and close survivor gaps`) + task snapshot refresh
+- PR: [#16](https://github.com/richardmoalic/LyricFind/pull/16) — open, awaiting user review/merge decision
+- Status: all local gates green; clean expanded mutation pass 97.64%; remote CI green
+  - quality, build, scan, secret-scan, Trivy, diff-scoped mutation pass (52s)
+  - e2e passed on attempt 2 (1m31s) after the first runner hung in Playwright system-dependency installation; canceled and rerun without code changes
+- Related: responsive UI/UX PR [#15](https://github.com/richardmoalic/LyricFind/pull/15) remains open and green; docs overlap between #15 and #16
+- Release: no v1 tag/release created; explicit user approval still required

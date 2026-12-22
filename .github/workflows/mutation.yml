@@ -1,12 +1,13 @@
 name: mutation
 on:
+  pull_request:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
 permissions: {}
 concurrency:
   group: mutation-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   mutation:
     name: mutation
@@ -19,11 +20,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
       - name: Install locked tools
         run: ./bin/mise install --locked
       - name: Install dependencies
         run: ./bin/mise run deps
-      - name: Run mutation tests
+      - name: Run diff-scoped mutation tests
+        if: github.event_name == 'pull_request'
+        env:
+          MUTATION_BASE_REF: ${{ github.event.pull_request.base.sha }}
+        run: ./bin/mise run ci:mutation:diff
+      - name: Run full mutation tests
+        if: github.event_name != 'pull_request'
         run: ./bin/mise run ci:mutation
       - name: Upload mutation report
         if: always()

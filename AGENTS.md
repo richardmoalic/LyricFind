@@ -59,6 +59,7 @@ propose an amendment or a superseding ADR first.
 | 0012 | Scheduled mutation testing with StrykerJS |
 | 0013 | Automated WCAG 2.1 AA checks and cross-browser/mobile E2E |
 | 0014 | Cache Playwright browsers in the consumer E2E workflow |
+| 0015 | Diff-scoped mutation testing on pull requests |
 
 ---
 
@@ -79,9 +80,9 @@ propose an amendment or a superseding ADR first.
 | Package manager | pnpm 12 |
 | Lint | ESLint 9 flat config |
 | Tool substrate | `mise` via a committed `bin/mise` wrapper (ADR-0006) |
-| CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E and mutation workflows (ADR-0011, ADR-0012) |
+| CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E and mutation workflows (ADR-0011, ADR-0012, ADR-0015) |
 
-Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013, 0014.
+Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013, 0014, 0015.
 
 ---
 
@@ -115,6 +116,7 @@ src/components/Query/      # /v1 fetch, states, resettable error boundary (ADR-0
 src/components/LoadingAnimation/
 src/components/ErrorFallback/ # error message + retry action (ADR-0010)
 tests/                     # Vitest + Testing Library
+scripts/mutationDiffScope.ts # diff-scoped PR mutation ranges (ADR-0015)
 playwright/                # e2e + WCAG 2.1 AA specs (ADR-0013)
 docs/PRD.md                # product requirements and scope
 .agent/decisions/          # ADRs (authoritative)
@@ -195,10 +197,15 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
   (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) cover idle, open suggestions,
   suggestion error alert, loading, success with metadata, and retryable API
   error states in every browser project (ADR-0013).
-- **Mutation (StrykerJS):** scheduled/manual mutation pass scoped to
-  `src/utils/**/*.ts` and `src/components/Query/**/*.tsx`, with thresholds in
-  `stryker.config.json`. It complements coverage by checking assertion
-  strength; it initially runs nightly rather than blocking pull requests.
+- **Mutation scope script (Vitest):** `mutationDiffScope` diff hunk parsing
+  (additions/replacements, deletion-only hunks, new files), range merging,
+  scope glob/negation filtering, `--mutate` formatting, and base-ref parsing.
+- **Mutation (StrykerJS):** scheduled/manual runs mutate the full configured
+  scope (`src/utils/**/*.ts` and `src/components/Query/**/*.tsx`); pull
+  requests run diff-scoped mutation for changed new-file lines in scope via
+  `scripts/mutationDiffScope.ts` and skip Stryker when no scoped lines changed.
+  Thresholds live in `stryker.config.json`; it complements coverage by checking
+  assertion strength (ADR-0012, ADR-0015).
 - Mock `fetch` in unit tests; intercept API routes in e2e tests so runs are
   deterministic. No real network calls in tests.
 - Use a fresh `QueryClient` per test with retries disabled.
@@ -214,11 +221,13 @@ browser/mobile projects and includes axe accessibility scans (ADR-0013).
 `ci-gates` enforces coverage through `ci:test`; the consumer-owned `e2e`
 workflow runs Playwright in CI and caches browser binaries by lockfile/workflow
 hash while always installing system dependencies (ADR-0011, ADR-0013,
-ADR-0014). Mutation testing runs in the consumer-owned `mutation` workflow
-nightly and on manual dispatch with Stryker thresholds in `stryker.config.json`
-(ADR-0012).
+ADR-0014). Mutation testing runs in the consumer-owned `mutation` workflow:
+scheduled/manual runs use the full `ci:mutation` pass, while pull requests run
+`ci:mutation:diff` scoped to changed lines against the PR base with the same
+Stryker thresholds (ADR-0012, ADR-0015).
 
-Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014.
+Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014,
+0015.
 
 ---
 
@@ -235,6 +244,7 @@ pnpm test -- --run
 pnpm run test:coverage -- --run
 pnpm run test:mutation
 pnpm run test:mutation:full
+MUTATION_BASE_REF=origin/main pnpm run test:mutation:diff
 pnpm exec playwright test
 ```
 
@@ -256,6 +266,7 @@ Tool substrate (ADR-0006; once bootstrapped):
 ./bin/mise run ci:test
 ./bin/mise run ci:e2e
 ./bin/mise run ci:mutation
+MUTATION_BASE_REF=origin/main ./bin/mise run ci:mutation:diff
 ./bin/mise run ci:lint
 ```
 

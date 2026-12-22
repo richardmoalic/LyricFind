@@ -65,6 +65,24 @@ describe("Suggestion", () => {
     expect(onSelect).toHaveBeenCalledWith(suggestions[0]);
   });
 
+  it("omits track length when duration is unavailable", () => {
+    const suggestionWithoutDuration: SuggestionItem = {
+      ...suggestions[0],
+      duration: null,
+    };
+
+    render(
+      <Suggestion
+        suggestions={[suggestionWithoutDuration]}
+        highlightedIndex={-1}
+        onSelect={vi.fn()}
+        onHighlight={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByLabelText(/track length/i)).not.toBeInTheDocument();
+  });
+
   it("falls back to placeholders for unsafe image URLs", () => {
     const unsafeSuggestion: SuggestionItem = {
       artist: "Michael Jackson",

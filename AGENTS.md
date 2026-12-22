@@ -190,9 +190,10 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 - Add a regression test for every bug fix where practical.
 
 **Gates:** `tsc --noEmit`, `pnpm run lint`,
-`pnpm run test:coverage -- --run` (global thresholds: statements 90, branches
-85, functions 95, lines 90), `pnpm run build`, and
-`pnpm exec playwright test` must pass. `ci-gates` enforces coverage through
+`pnpm run test:coverage -- --run` (global thresholds: statements 95, branches
+94, functions 98, lines 95; per-glob floors for `src/utils/**`,
+`src/components/Query/**`, and `src/components/SearchBar/**`), `pnpm run build`,
+and `pnpm exec playwright test` must pass. `ci-gates` enforces coverage through
 `ci:test`; the consumer-owned `e2e` workflow runs Playwright in CI (ADR-0011).
 
 Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011.

@@ -123,6 +123,7 @@ Priority: **M** = Must (v1.0.0) · **S** = Should (v1.x) · **C** = Could (futur
 | Styling | CSS Modules + global `index.css` |
 | Unit/component tests | Vitest ^5.1.2 + Testing Library + jest-dom |
 | E2E tests | Playwright (latest) |
+| Mutation tests | StrykerJS + `@stryker-mutator/vitest-runner` |
 | Package manager | pnpm ^12.0.0 |
 | Lint | ESLint ^9.19.0 flat config |
 | CI/CD | `ci-gates` non-container pipeline (ADR-0001) |
@@ -185,6 +186,7 @@ src/
     ErrorFallback/    # error message + retry action
 tests/                # Vitest + Testing Library
 playwright/           # e2e specs
+stryker.config.json   # mutation testing configuration (ADR-0012)
 ```
 
 ## 7. Quality & Testing
@@ -200,13 +202,18 @@ playwright/           # e2e specs
   `No lyrics found`; suggestion dropdown prefills; suggestion error alert keeps
   direct search usable; recovery after error and manual retry; unsafe image URLs
   are not rendered.
+- **Mutation (StrykerJS):** scheduled/manual mutation pass scoped to
+  `src/utils/**/*.ts` and `src/components/Query/**/*.tsx`; thresholds live in
+  `stryker.config.json` and the HTML/JSON report is uploaded by the consumer
+  `mutation` workflow (ADR-0012). It does not block pull requests initially.
 - **Gates:** `tsc --noEmit`, `pnpm run lint`,
   `pnpm run test:coverage -- --run` (global thresholds: statements 95, branches
   94, functions 98, lines 95; per-glob floors for `src/utils/**`,
   `src/components/Query/**`, and `src/components/SearchBar/**`),
   `pnpm run build`, and `pnpm exec playwright test` all green. `ci-gates` runs
   coverage through `ci:test`; the consumer-owned `e2e` workflow runs Playwright
-  in CI (ADR-0011).
+  in CI (ADR-0011), and the consumer-owned `mutation` workflow runs StrykerJS
+  nightly/manually (ADR-0012).
 
 ## 8. Release Criteria
 
@@ -214,8 +221,8 @@ playwright/           # e2e specs
 - [ ] Acceptance criteria met; unit + e2e suites pass.
 - [ ] Type-check, lint, and production build pass.
 - [ ] Accessibility checklist and 320 px mobile smoke test verified.
-- [ ] `ci-gates` non-container pipeline and consumer `e2e` workflow green on
-  `main`.
+- [ ] `ci-gates` non-container pipeline, consumer `e2e` workflow, and scheduled
+  `mutation` workflow green on `main`.
 
 ## 9. Future Enhancements
 
@@ -239,3 +246,4 @@ playwright/           # e2e specs
 - ADR-0009 — Untrusted image URL scheme validation
 - ADR-0010 — Error-boundary reset and retry affordance
 - ADR-0011 — Enforce coverage in `ci:test` and run E2E in consumer CI
+- ADR-0012 — Add scheduled mutation testing with StrykerJS

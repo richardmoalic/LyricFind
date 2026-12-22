@@ -32,6 +32,18 @@ describe("Query", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("stays idle without fetching when the artist is empty", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { container } = renderWithQueryClient(
+      <Query artistName="" trackName="Thriller" />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("encodes URL segments and renders lyrics with line breaks", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({
@@ -271,6 +283,20 @@ describe("Query", () => {
     renderWithQueryClient(<Query artistName="Artist" trackName="Song" />);
 
     expect(await screen.findByText("Data is missing")).toBeInTheDocument();
+  });
+
+  it("maps whitespace-only lyrics to Data is missing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse({ lyrics: "  \n\t " })),
+    );
+
+    renderWithQueryClient(<Query artistName="Artist" trackName="Song" />);
+
+    expect(await screen.findByText("Data is missing")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Try again" }),
+    ).not.toBeInTheDocument();
   });
 
   it.each([null, "Some lyrics"])(

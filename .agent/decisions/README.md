@@ -26,3 +26,4 @@ decision: `NNNN-kebab-title.md`.
 | [0009](0009-image-url-scheme-validation.md) | Untrusted image URL scheme validation | Accepted |
 | [0010](0010-error-boundary-reset-retry.md) | Error-boundary reset and retry affordance | Accepted |
 | [0011](0011-coverage-gate-and-e2e-workflow.md) | Enforce coverage in `ci:test` and run E2E in consumer CI | Accepted |
+| [0012](0012-mutation-testing.md) | Add scheduled mutation testing with StrykerJS | Accepted |

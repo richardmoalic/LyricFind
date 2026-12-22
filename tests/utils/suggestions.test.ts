@@ -69,6 +69,54 @@ describe("parseSuggestions", () => {
     ]);
   });
 
+  it("trims non-empty text fields", () => {
+    expect(
+      parseSuggestions({
+        data: [
+          {
+            title: "  Thriller  ",
+            artist: { name: "  Michael Jackson  " },
+          },
+        ],
+      }),
+    ).toEqual([
+      {
+        artist: "Michael Jackson",
+        title: "Thriller",
+        cover: null,
+        artistImage: null,
+        duration: null,
+        preview: null,
+      },
+    ]);
+  });
+
+  it("drops blank text fields and invalid durations", () => {
+    expect(
+      parseSuggestions({
+        data: [
+          { title: "   ", artist: { name: "Michael Jackson" } },
+          { title: "Beat It", artist: { name: "   " } },
+          { title: "Thriller", artist: { name: "Michael Jackson" }, duration: "358" },
+          {
+            title: "Billie Jean",
+            artist: { name: "Michael Jackson" },
+            duration: Number.NaN,
+          },
+          {
+            title: "Smooth Criminal",
+            artist: { name: "Michael Jackson" },
+            duration: Number.POSITIVE_INFINITY,
+          },
+        ],
+      }).map(({ title, duration }) => ({ title, duration })),
+    ).toEqual([
+      { title: "Thriller", duration: null },
+      { title: "Billie Jean", duration: null },
+      { title: "Smooth Criminal", duration: null },
+    ]);
+  });
+
   it("drops image URLs with unsupported schemes", () => {
     const payload = {
       data: [
@@ -268,6 +316,58 @@ describe("fetchSuggestions", () => {
     });
     expect((error as ApiError).message).toBe("Request was cancelled");
     expect((error as ApiError).cause).toBe(abortError);
+  });
+
+  it("rejects when aborted after the fetch resolves", async () => {
+    const controller = new AbortController();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () => {
+        controller.abort();
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ data: [] }),
+        };
+      }),
+    );
+
+    const error = await captureError(
+      fetchSuggestions("Thriller", controller.signal),
+    );
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      kind: "aborted",
+      status: null,
+      retryable: false,
+    });
+  });
+
+  it("rejects when aborted while reading the response body", async () => {
+    const controller = new AbortController();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => {
+          controller.abort();
+          return { data: [] };
+        },
+      }),
+    );
+
+    const error = await captureError(
+      fetchSuggestions("Thriller", controller.signal),
+    );
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      kind: "aborted",
+      status: null,
+      retryable: false,
+    });
   });
 
   it("preserves cancellation without reporting a fetch failure", async () => {

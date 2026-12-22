@@ -28,7 +28,7 @@ Out of scope:
 - [x] Add mutation workflow trigger/conditions and task wiring
 - [x] Add ADR-0015 and update ADR-0012/index/project docs
 - [x] Run local gates, workflow policy checks, and mutation diff validation
-- [ ] Commit, push, open PR, and verify CI
+- [x] Commit, push, open PR, and verify CI
 
 ## Checks
 
@@ -48,6 +48,9 @@ Out of scope:
   `0f9e351^` diff (2 in-scope files, 9 mutants, 88.89% below break 90 exits 1
   as expected) and on a temporary `handleSearch.ts` line change (1 mutant,
   100% exits 0); isolated incremental file left no temp artifacts
+- [x] PR #14 CI — mutation workflow passed in 14s via diff-scope skip path;
+  quality, secret-scan, build, scan, Trivy, and e2e (80 tests across five
+  projects) passed
 
 ## Follow-ups
 
@@ -59,5 +62,9 @@ Out of scope:
 
 - Base: `main` at `c29d68d` (`ci: cache Playwright browsers in e2e workflow (#13)`)
 - Branch: `ci/diff-scoped-mutation`
-- Commits on branch: pending
-- Status: implementation in progress
+- Commits on branch: `ci: scope mutation testing to pull request diffs`,
+  `docs: record diff-scoped mutation PR validation`
+- PR: #14 (`ci: scope mutation testing to pull request diffs`)
+- Validation: local gates green; PR #14 CI checks green (mutation skip path
+  14s)
+- Status: ready to merge

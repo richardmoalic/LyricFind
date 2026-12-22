@@ -19,6 +19,22 @@ const suggestionPayload = {
   ],
 };
 
+const twoSuggestionPayload = {
+  data: [
+    ...suggestionPayload.data,
+    {
+      title: "Beat It",
+      artist: {
+        name: "Michael Jackson",
+        picture_medium: "https://example.com/michael-jackson.jpg",
+      },
+      album: { cover_big: "https://example.com/beat-it.jpg" },
+      duration: 259,
+      preview: "https://example.com/beat-it.mp3",
+    },
+  ],
+};
+
 function jsonResponse(body: unknown): Response {
   return {
     ok: true,
@@ -165,6 +181,119 @@ describe("SearchBar", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
+  it("ignores navigation and Escape when no suggestions or error exist", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={vi.fn()} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.click(artistInput);
+    await user.keyboard("{ArrowDown}{ArrowUp}{Escape}");
+
+    expect(artistInput).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("wraps keyboard navigation and exposes the active descendant", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse(twoSuggestionPayload)),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={vi.fn()} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.type(artistInput, "Michael");
+    await screen.findByRole("listbox");
+
+    expect(artistInput).toHaveAttribute("aria-expanded", "true");
+    expect(artistInput).not.toHaveAttribute("aria-activedescendant");
+
+    const thriller = screen.getByRole("option", { name: /Thriller/ });
+    const beatIt = screen.getByRole("option", { name: /Beat It/ });
+
+    await user.keyboard("{ArrowDown}");
+    expect(thriller).toHaveAttribute("aria-selected", "true");
+    expect(artistInput).toHaveAttribute(
+      "aria-activedescendant",
+      "suggestion-option-0",
+    );
+
+    await user.keyboard("{ArrowDown}");
+    expect(beatIt).toHaveAttribute("aria-selected", "true");
+    expect(artistInput).toHaveAttribute(
+      "aria-activedescendant",
+      "suggestion-option-1",
+    );
+
+    await user.keyboard("{ArrowDown}");
+    expect(thriller).toHaveAttribute("aria-selected", "true");
+
+    await user.keyboard("{ArrowUp}");
+    expect(beatIt).toHaveAttribute("aria-selected", "true");
+
+    await user.keyboard("{ArrowUp}");
+    expect(thriller).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("reopens a dismissed suggestion list with ArrowDown or ArrowUp", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse(twoSuggestionPayload)),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={vi.fn()} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.type(artistInput, "Michael");
+    await screen.findByRole("listbox");
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("option", { name: /Thriller/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(artistInput).toHaveAttribute(
+      "aria-activedescendant",
+      "suggestion-option-0",
+    );
+
+    await user.keyboard("{Escape}");
+    await user.keyboard("{ArrowUp}");
+    expect(screen.getByRole("option", { name: /Beat It/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(artistInput).toHaveAttribute(
+      "aria-activedescendant",
+      "suggestion-option-1",
+    );
+  });
+
+  it("does not select when Enter is pressed without a highlighted option", async () => {
+    const onSearch = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(jsonResponse(suggestionPayload)),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<SearchBar onSearch={onSearch} />);
+
+    const artistInput = screen.getByLabelText(/artist name/i);
+    await user.type(artistInput, "Michael");
+    await screen.findByRole("listbox");
+
+    await user.keyboard("{Enter}");
+
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(artistInput).toHaveValue("Michael");
+    expect(screen.getByLabelText(/song name/i)).toHaveValue("");
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
+
   it("shows an alert when suggestions fail and keeps direct search usable", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 503 });
     vi.stubGlobal("fetch", fetchMock);
@@ -177,6 +306,10 @@ describe("SearchBar", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Failed to fetch suggestions");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+
+    await user.keyboard("{ArrowDown}{ArrowUp}");
+    expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
 
     await user.keyboard("{Escape}");

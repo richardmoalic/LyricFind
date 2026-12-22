@@ -68,3 +68,10 @@ Chromium E2E tests. The containerless CI contract requires consumer-owned
   cross-browser/mobile E2E coverage; measure CI timings before adding caches.
 - Out of scope: changing `ci-gates`, release publishing, and container
   pipelines.
+
+## Amendment (2026-12-22)
+
+After closing the SearchBar/Query branch gaps, the thresholds were ratcheted
+from the initial 90/85/95/90 baseline to global 95/94/98/95, with per-glob
+floors of 100 statements, 95 branches, 100 functions, and 100 lines for
+`src/utils/**`, `src/components/Query/**`, and `src/components/SearchBar/**`.

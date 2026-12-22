@@ -244,6 +244,27 @@ describe("Query", () => {
     expect(await screen.findByText("Failed to fetch lyrics")).toBeInTheDocument();
   });
 
+  it("preserves an abort raised while reading the response body", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new DOMException("The operation was aborted.", "AbortError");
+        },
+      }),
+    );
+
+    renderWithQueryClient(<Query artistName="Artist" trackName="Song" />);
+
+    expect(await screen.findByText("Something went wrong")).toBeInTheDocument();
+    expect(screen.queryByText("Failed to fetch lyrics")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Try again" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("maps missing lyrics to Data is missing", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({})));
 
@@ -251,6 +272,20 @@ describe("Query", () => {
 
     expect(await screen.findByText("Data is missing")).toBeInTheDocument();
   });
+
+  it.each([null, "Some lyrics"])(
+    "maps non-object JSON payload %j to Data is missing",
+    async (payload) => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(payload)));
+
+      renderWithQueryClient(<Query artistName="Artist" trackName="Song" />);
+
+      expect(await screen.findByText("Data is missing")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Try again" }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it("clears a previous error when the query key changes", async () => {
     const fetchMock = vi.fn((input: RequestInfo | URL) => {

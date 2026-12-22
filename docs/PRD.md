@@ -201,11 +201,12 @@ playwright/           # e2e specs
   direct search usable; recovery after error and manual retry; unsafe image URLs
   are not rendered.
 - **Gates:** `tsc --noEmit`, `pnpm run lint`,
-  `pnpm run test:coverage -- --run` (global thresholds: statements 90, branches
-  85, functions 95, lines 90), `pnpm run build`, and
-  `pnpm exec playwright test` all green. `ci-gates` runs coverage through
-  `ci:test`; the consumer-owned `e2e` workflow runs Playwright in CI
-  (ADR-0011).
+  `pnpm run test:coverage -- --run` (global thresholds: statements 95, branches
+  94, functions 98, lines 95; per-glob floors for `src/utils/**`,
+  `src/components/Query/**`, and `src/components/SearchBar/**`),
+  `pnpm run build`, and `pnpm exec playwright test` all green. `ci-gates` runs
+  coverage through `ci:test`; the consumer-owned `e2e` workflow runs Playwright
+  in CI (ADR-0011).
 
 ## 8. Release Criteria
 

@@ -33,6 +33,11 @@ describe("classifyHttpStatus", () => {
 describe("error factories", () => {
   const cause = new Error("root cause");
 
+  it("derives retryability from the error kind when not supplied", () => {
+    expect(new ApiError("network", "Network failure").retryable).toBe(true);
+    expect(new ApiError("not-found", "No lyrics found").retryable).toBe(false);
+  });
+
   it("creates HTTP errors with status and classification metadata", () => {
     const error = createHttpError(503, "Failed to fetch lyrics", cause);
 

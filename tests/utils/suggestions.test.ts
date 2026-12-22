@@ -242,6 +242,34 @@ describe("fetchSuggestions", () => {
     expect((error as ApiError).message).toBe("Failed to fetch suggestions");
   });
 
+  it("preserves cancellation raised while reading the response body", async () => {
+    const abortError = new DOMException(
+      "The operation was aborted.",
+      "AbortError",
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw abortError;
+        },
+      }),
+    );
+
+    const error = await captureError(fetchSuggestions("Thriller"));
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      kind: "aborted",
+      status: null,
+      retryable: false,
+    });
+    expect((error as ApiError).message).toBe("Request was cancelled");
+    expect((error as ApiError).cause).toBe(abortError);
+  });
+
   it("preserves cancellation without reporting a fetch failure", async () => {
     const abortError = new DOMException(
       "The operation was aborted.",

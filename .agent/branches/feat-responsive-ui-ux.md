@@ -49,8 +49,7 @@ Out of scope:
 
 ## Follow-ups
 
-- Mutation scope expansion and survivor investigation continue on a separate
-  branch.
+- Mutation scope expansion delivered separately in PR #16 (`6690a9f`).
 - Release criteria sign-off and v1 release only after explicit user permission.
 
 ## History snapshot
@@ -58,7 +57,9 @@ Out of scope:
 - Base: `main` at `54d79b7` (`ci: scope mutation testing to pull request diffs (#14)`)
 - Branch: `feat/responsive-ui-ux`
 - Commits on branch: `feat: polish responsive UI and touch targets`
-- PR: #15 (`feat: polish responsive UI and touch targets`)
+- PR: #15 (`feat: polish responsive UI and touch targets`) — reviewed and merged
+- Merge: squash-merged to `main` as `e432ad5`; remote branch deleted;
+  post-merge `ci` and `e2e` workflows passed
 - Validation: local gates green; PR #15 CI checks green (quality, secret-scan,
   build, scan, Trivy, e2e 1m42s, mutation 16s via diff-scope skip path)
-- Status: ready for review/merge; no v1 release created
+- Status: merged; no v1 release created

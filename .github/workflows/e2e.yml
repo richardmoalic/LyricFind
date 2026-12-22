@@ -23,8 +23,17 @@ jobs:
         run: ./bin/mise install --locked
       - name: Install dependencies
         run: ./bin/mise run deps
+      - name: Restore Playwright browser cache
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', '.github/workflows/e2e.yml') }}
+      - name: Install Playwright system dependencies
+        run: ./bin/mise exec -- pnpm exec playwright install-deps chromium firefox webkit
       - name: Install Playwright browsers
-        run: ./bin/mise exec -- pnpm exec playwright install --with-deps chromium firefox webkit
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: ./bin/mise exec -- pnpm exec playwright install chromium firefox webkit
       - name: Run Playwright tests
         run: ./bin/mise run ci:e2e
       - name: Upload Playwright report

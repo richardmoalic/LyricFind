@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import Suggestion from "@/components/Suggestion/Suggestion";
 import type { Suggestion as SuggestionItem } from "@/types";
@@ -40,6 +40,12 @@ describe("Suggestion", () => {
     expect(options[1]).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Thriller")).toBeInTheDocument();
     expect(screen.getByText("5:58")).toBeInTheDocument();
+    expect(screen.getByLabelText("Track length 5:58")).toBeInTheDocument();
+    expect(options[0]).toHaveAttribute("id", "suggestion-option-0");
+    expect(options[1]).toHaveAttribute("id", "suggestion-option-1");
+    expect(options[1].classList.length).toBeGreaterThan(
+      options[0].classList.length,
+    );
     expect(options[0].querySelectorAll("img")).toHaveLength(2);
     expect(options[1].querySelectorAll("img")).toHaveLength(0);
   });
@@ -58,11 +64,29 @@ describe("Suggestion", () => {
     );
 
     const options = screen.getAllByRole("option");
+    const mouseDown = createEvent.mouseDown(options[0]);
+    fireEvent(options[0], mouseDown);
     fireEvent.mouseEnter(options[0]);
     fireEvent.click(options[0]);
 
+    expect(mouseDown.defaultPrevented).toBe(true);
     expect(onHighlight).toHaveBeenCalledWith(0);
     expect(onSelect).toHaveBeenCalledWith(suggestions[0]);
+  });
+
+  it("does not emit duplicate-key warnings for rendered options", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(
+      <Suggestion
+        suggestions={suggestions}
+        highlightedIndex={-1}
+        onSelect={vi.fn()}
+        onHighlight={vi.fn()}
+      />,
+    );
+
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   it("omits track length when duration is unavailable", () => {

@@ -61,6 +61,7 @@ propose an amendment or a superseding ADR first.
 | 0014 | Cache Playwright browsers in the consumer E2E workflow |
 | 0015 | Diff-scoped mutation testing on pull requests |
 | 0016 | Responsive UI/UX baseline for v1 |
+| 0017 | Expand mutation testing to React components and close survivor gaps |
 
 ---
 
@@ -205,11 +206,12 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
   (additions/replacements, deletion-only hunks, new files), range merging,
   scope glob/negation filtering, `--mutate` formatting, and base-ref parsing.
 - **Mutation (StrykerJS):** scheduled/manual runs mutate the full configured
-  scope (`src/utils/**/*.ts` and `src/components/Query/**/*.tsx`); pull
-  requests run diff-scoped mutation for changed new-file lines in scope via
-  `scripts/mutationDiffScope.ts` and skip Stryker when no scoped lines changed.
-  Thresholds live in `stryker.config.json`; it complements coverage by checking
-  assertion strength (ADR-0012, ADR-0015).
+  scope (`src/utils/**/*.ts`, `src/components/**/*.ts`, and
+  `src/components/**/*.tsx`); pull requests run diff-scoped mutation for
+  changed new-file lines in scope via `scripts/mutationDiffScope.ts` and skip
+  Stryker when no scoped lines changed. Thresholds live in
+  `stryker.config.json`; it complements coverage by checking assertion strength
+  (ADR-0012, ADR-0015, ADR-0017).
 - Mock `fetch` in unit tests; intercept API routes in e2e tests so runs are
   deterministic. No real network calls in tests.
 - Use a fresh `QueryClient` per test with retries disabled.
@@ -232,7 +234,7 @@ scheduled/manual runs use the full `ci:mutation` pass, while pull requests run
 Stryker thresholds (ADR-0012, ADR-0015).
 
 Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014,
-0015, 0016.
+0015, 0016, 0017.
 
 ---
 

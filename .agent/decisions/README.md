@@ -31,3 +31,4 @@ decision: `NNNN-kebab-title.md`.
 | [0014](0014-playwright-browser-cache.md) | Cache Playwright browsers in the consumer E2E workflow | Accepted |
 | [0015](0015-diff-scoped-pr-mutation.md) | Run diff-scoped mutation testing on pull requests | Accepted |
 | [0016](0016-responsive-ui-ux.md) | Responsive UI/UX baseline for v1 | Accepted |
+| [0017](0017-expand-mutation-scope.md) | Expand mutation testing to React components and close survivor gaps | Accepted |

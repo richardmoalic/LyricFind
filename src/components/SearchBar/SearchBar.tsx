@@ -36,10 +36,7 @@ function SearchBar({ onSearch }: SearchBarProps) {
   const term =
     activeField === "artist" ? artist : activeField === "song" ? song : "";
   const { suggestions, error: suggestionError } = useSuggestions(term);
-  const visibleSuggestionError =
-    activeField !== null && !dismissed && term.trim().length > 0
-      ? suggestionError
-      : null;
+  const visibleSuggestionError = dismissed ? null : suggestionError;
   const showSuggestions =
     !dismissed &&
     activeField !== null &&
@@ -80,8 +77,6 @@ function SearchBar({ onSearch }: SearchBarProps) {
       duration: suggestion.duration,
     });
     setActiveField(null);
-    setHighlightedIndex(-1);
-    setDismissed(false);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -97,8 +92,6 @@ function SearchBar({ onSearch }: SearchBarProps) {
     setSong("");
     setSelectedMetadata(null);
     setActiveField(null);
-    setHighlightedIndex(-1);
-    setDismissed(false);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -106,7 +99,6 @@ function SearchBar({ onSearch }: SearchBarProps) {
       if (suggestions.length > 0 || visibleSuggestionError !== null) {
         event.preventDefault();
         setDismissed(true);
-        setHighlightedIndex(-1);
       }
       return;
     }

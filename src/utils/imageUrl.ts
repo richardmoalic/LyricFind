@@ -9,9 +9,6 @@ export function sanitizeImageUrl(value: unknown): string | null {
   }
 
   const trimmed = value.trim();
-  if (trimmed.length === 0) {
-    return null;
-  }
 
   try {
     const url = new URL(trimmed);

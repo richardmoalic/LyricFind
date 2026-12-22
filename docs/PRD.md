@@ -222,11 +222,12 @@ scripts/mutationDiffScope.ts # diff-scoped PR mutation ranges (ADR-0015)
   scope glob/negation filtering, `--mutate` formatting, and base-ref parsing
   (ADR-0015).
 - **Mutation (StrykerJS):** scheduled/manual runs mutate the full configured
-  scope (`src/utils/**/*.ts` and `src/components/Query/**/*.tsx`). Pull
-  requests run diff-scoped mutation for changed new-file lines in scope via
-  `scripts/mutationDiffScope.ts`, skipping Stryker when no scoped lines
-  changed. Thresholds live in `stryker.config.json` and the HTML/JSON report
-  is uploaded by the consumer `mutation` workflow (ADR-0012, ADR-0015).
+  scope (`src/utils/**/*.ts`, `src/components/**/*.ts`, and
+  `src/components/**/*.tsx`). Pull requests run diff-scoped mutation for
+  changed new-file lines in scope via `scripts/mutationDiffScope.ts`,
+  skipping Stryker when no scoped lines changed. Thresholds live in
+  `stryker.config.json` and the HTML/JSON report is uploaded by the consumer
+  `mutation` workflow (ADR-0012, ADR-0015, ADR-0017).
 - **Gates:** `tsc --noEmit`, `pnpm run lint`,
   `pnpm run test:coverage -- --run` (global thresholds: statements 95, branches
   94, functions 98, lines 95; per-glob floors for `src/utils/**`,
@@ -278,3 +279,4 @@ scripts/mutationDiffScope.ts # diff-scoped PR mutation ranges (ADR-0015)
 - ADR-0014 — Cache Playwright browsers in the consumer E2E workflow
 - ADR-0015 — Run diff-scoped mutation testing on pull requests
 - ADR-0016 — Responsive UI/UX baseline for v1
+- ADR-0017 — Expand mutation testing to React components and close survivor gaps

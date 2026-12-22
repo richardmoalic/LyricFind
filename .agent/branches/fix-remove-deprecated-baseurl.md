@@ -10,7 +10,7 @@
 
 - [x] Remove deprecated `baseUrl` from `tsconfig.json` (and use `./src/*` path target required without `baseUrl`)
 - [x] Run relevant gates
-- [ ] Commit, push, open PR, and verify CI
+- [x] Commit, push, open PR, and verify CI
 
 ## Checks
 
@@ -22,11 +22,13 @@
 
 ## Follow-ups
 
-- PR requires one approving review under current `main` branch protection.
+- PR #18 remains open for one approving review under `main` branch protection.
 
 ## History snapshot
 
 - Base: `main` at `5d7cc4e` (`docs: record merged responsive and mutation PRs (#17)`)
 - Branch: `fix/remove-deprecated-baseurl`
-- Commits on branch: pending
-- Status: implementation and local gates complete; commit/PR pending; no v1 release created
+- Commits on branch: `8554ce2` (`fix: remove deprecated baseUrl key from tsconfig`) + task snapshot refresh
+- PR: [#18](https://github.com/richardmoalic/LyricFind/pull/18) — open, awaiting approving review and merge
+- CI: quality, build, scan, secret-scan, Trivy, e2e, and diff-scoped mutation checks passed
+- Status: change complete; no v1 release created

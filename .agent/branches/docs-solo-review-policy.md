@@ -15,7 +15,7 @@ Out of scope:
 
 - [x] Update `AGENTS.md` review-before-merge policy
 - [x] Run docs checks
-- [ ] Commit, push, open PR, and verify CI
+- [x] Commit, push, and open PR
 
 ## Checks
 
@@ -24,12 +24,14 @@ Out of scope:
 
 ## Follow-ups
 
-- PR remains open for explicit user review before merge under the documented
-  solo-project policy.
+- PR #19 remains open for explicit user review before merge under the
+  documented solo-project policy; do not self-merge.
 
 ## History snapshot
 
 - Base: `main` at `5d7cc4e` (`docs: record merged responsive and mutation PRs (#17)`)
 - Branch: `docs/solo-review-policy`
-- Commits on branch: pending
-- Status: documentation updated; checks pending
+- Commits on branch: `ba9f643ef749b1b8cad4c36d8ea122d817675a0c` (`docs: document solo-project review before merge policy`) + snapshot refresh
+- PR: [#19](https://github.com/richardmoalic/LyricFind/pull/19) — open, awaiting explicit user review before merge
+- CI: quality, build, scan, secret-scan, Trivy, and mutation passed on `ba9f643ef749b1b8cad4c36d8ea122d817675a0c`; e2e refreshed with the snapshot commit
+- Policy: branch protection uses `required_approving_review_count: 0`; explicit user review remains required by documented solo-project policy; no v1 release created

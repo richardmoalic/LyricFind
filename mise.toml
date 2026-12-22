@@ -22,9 +22,14 @@ depends = ["deps"]
 run = "pnpm run build"
 
 [tasks."ci:test"]
-description = "Run unit tests"
+description = "Run unit tests with coverage thresholds"
 depends = ["deps"]
-run = "pnpm test -- --run"
+run = "pnpm run test:coverage -- --run"
+
+[tasks."ci:e2e"]
+description = "Run Playwright end-to-end tests"
+depends = ["deps"]
+run = "pnpm run test:e2e"
 
 [tasks."ci:lint"]
 description = "Run ESLint"

@@ -42,6 +42,7 @@ Out of scope:
 - [x] `pin-lint.sh` / `remote-exec-lint.sh` — passed
 - [x] `secret-scan` — passed
 - [x] `git diff --check` — passed
+- [x] PR #12 CI — passed (quality, build, scan, secret-scan; e2e 1m59s)
 
 ## Follow-ups
 
@@ -52,5 +53,6 @@ Out of scope:
 
 - Base: `main` at `ec96efb` (`test: add scheduled mutation testing (#11)`)
 - Branch: `test/accessibility-browser-e2e`
-- Commits on branch: `test: automate accessibility and cross-browser e2e`
-- Status: implementation complete, ready for review
+- Commits on branch: `test: automate accessibility and cross-browser e2e`,
+  `docs: record accessibility e2e CI results`
+- Status: CI green, ready for review

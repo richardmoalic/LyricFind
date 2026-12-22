@@ -29,7 +29,7 @@ Out of scope:
 - [x] Add Playwright responsive and touch-target coverage
 - [x] Update PRD/task documentation
 - [x] Run gates, workflow checks, and cross-browser E2E
-- [ ] Commit, push, open PR, and verify CI
+- [x] Commit, push, open PR, and verify CI
 
 ## Checks
 
@@ -57,7 +57,8 @@ Out of scope:
 
 - Base: `main` at `54d79b7` (`ci: scope mutation testing to pull request diffs (#14)`)
 - Branch: `feat/responsive-ui-ux`
-- Commits on branch: pending
-- PR: pending
-- Validation: local gates green
-- Status: ready for commit and PR
+- Commits on branch: `feat: polish responsive UI and touch targets`
+- PR: #15 (`feat: polish responsive UI and touch targets`)
+- Validation: local gates green; PR #15 CI checks green (quality, secret-scan,
+  build, scan, Trivy, e2e 1m42s, mutation 16s via diff-scope skip path)
+- Status: ready for review/merge; no v1 release created

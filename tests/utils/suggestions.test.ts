@@ -320,6 +320,7 @@ describe("fetchSuggestions", () => {
 
   it("rejects when aborted after the fetch resolves", async () => {
     const controller = new AbortController();
+    const json = vi.fn(async () => ({ data: [] }));
     vi.stubGlobal(
       "fetch",
       vi.fn().mockImplementation(async () => {
@@ -327,7 +328,7 @@ describe("fetchSuggestions", () => {
         return {
           ok: true,
           status: 200,
-          json: async () => ({ data: [] }),
+          json,
         };
       }),
     );
@@ -342,6 +343,7 @@ describe("fetchSuggestions", () => {
       status: null,
       retryable: false,
     });
+    expect(json).not.toHaveBeenCalled();
   });
 
   it("rejects when aborted while reading the response body", async () => {

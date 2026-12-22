@@ -30,3 +30,4 @@ decision: `NNNN-kebab-title.md`.
 | [0013](0013-accessibility-browser-e2e.md) | Automate WCAG 2.1 AA checks and run E2E across browsers and mobile | Accepted |
 | [0014](0014-playwright-browser-cache.md) | Cache Playwright browsers in the consumer E2E workflow | Accepted |
 | [0015](0015-diff-scoped-pr-mutation.md) | Run diff-scoped mutation testing on pull requests | Accepted |
+| [0017](0017-expand-mutation-scope.md) | Expand mutation testing to React components and close survivor gaps | Accepted |

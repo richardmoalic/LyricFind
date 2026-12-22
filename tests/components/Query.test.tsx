@@ -52,7 +52,7 @@ describe("Query", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    renderWithQueryClient(
+    const { queryClient } = renderWithQueryClient(
       <Query artistName="AC/DC & Co" trackName="Back in Black?" />,
     );
 
@@ -68,6 +68,15 @@ describe("Query", () => {
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.lyrics.ovh/v1/AC%2FDC%20%26%20Co/Back%20in%20Black%3F",
     );
+    expect(
+      queryClient.getQueryData([
+        "trackLyrics",
+        "AC/DC & Co",
+        "Back in Black?",
+      ]),
+    ).toEqual({
+      lyrics: "It's close to midnight\nSomething evil's lurking in the dark",
+    });
   });
 
   it("renders cover art when provided", async () => {

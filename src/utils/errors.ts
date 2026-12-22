@@ -52,9 +52,6 @@ export class ApiError extends Error {
 }
 
 export function classifyHttpStatus(status: number): HttpErrorClassification {
-  if (status === 400) {
-    return { kind: "bad-request", retryable: false };
-  }
   if (status === 401) {
     return { kind: "unauthorized", retryable: false };
   }
@@ -103,7 +100,7 @@ export function createInvalidResponseError(
 }
 
 export function createMissingDataError(message: string): ApiError {
-  return new ApiError("missing-data", message, { retryable: false });
+  return new ApiError("missing-data", message);
 }
 
 export function createAbortError(cause?: unknown): ApiError {
@@ -132,11 +129,6 @@ export function isAbortError(error: unknown): boolean {
 }
 
 export function getUserMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    return error.kind === "aborted" || !error.message
-      ? "Something went wrong"
-      : error.message;
-  }
   if (isAbortError(error)) {
     return "Something went wrong";
   }

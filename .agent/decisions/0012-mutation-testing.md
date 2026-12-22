@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-22
-- Amended by: ADR-0015
+- Amended by: ADR-0015, ADR-0017
 - Related: ADR-0006, ADR-0011
 
 ## Context
@@ -67,3 +67,6 @@ gaps were closed.
 - ADR-0015 (2026-12-22): pull requests now run diff-scoped mutation testing on
   changed lines, while scheduled/manual runs remain the full-scope pass.
   Required branch-protection checks are unchanged.
+- ADR-0017 (2026-12-22): expanded mutation scope to all component TypeScript
+  under `src/components/**` in addition to `src/utils/**`, closed survivor gaps
+  in tests and redundant code, and retained thresholds (95/92/90) unchanged.

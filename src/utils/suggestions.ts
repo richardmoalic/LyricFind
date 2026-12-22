@@ -51,20 +51,23 @@ export function parseSuggestions(payload: unknown): Suggestion[] {
     }
 
     const rawArtist = objectValue(raw.artist);
-    const artist = nonEmptyString(rawArtist?.name);
     const title = nonEmptyString(raw.title);
 
+    if (!rawArtist) {
+      continue;
+    }
+
+    const artist = nonEmptyString(rawArtist.name);
     if (!artist || !title) {
       continue;
     }
 
     const rawAlbum = objectValue(raw.album);
     const cover = sanitizeImageUrl(rawAlbum?.cover_big);
-    const artistImage = sanitizeImageUrl(rawArtist?.picture_medium);
-    const duration =
-      typeof raw.duration === "number" && Number.isFinite(raw.duration)
-        ? raw.duration
-        : null;
+    const artistImage = sanitizeImageUrl(rawArtist.picture_medium);
+    const duration = Number.isFinite(raw.duration)
+      ? (raw.duration as number)
+      : null;
     const preview = nonEmptyString(raw.preview);
 
     suggestions.push({ artist, title, cover, artistImage, duration, preview });

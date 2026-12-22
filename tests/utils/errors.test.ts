@@ -24,9 +24,20 @@ describe("classifyHttpStatus", () => {
     [503, "service-unavailable", true],
     [504, "service-unavailable", true],
     [418, "bad-request", false],
+    [499, "bad-request", false],
+    [599, "server-error", true],
+    [600, "unknown", false],
     [302, "unknown", false],
   ] as const)("classifies HTTP %i as %s", (status, kind, retryable) => {
     expect(classifyHttpStatus(status)).toEqual({ kind, retryable });
+  });
+});
+
+describe("ApiError", () => {
+  it("omits an own cause property when no cause is supplied", () => {
+    const error = new ApiError("unknown", "Unexpected failure");
+
+    expect(Object.hasOwn(error, "cause")).toBe(false);
   });
 });
 

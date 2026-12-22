@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-22
+- Amended by: ADR-0017
 - Related: ADR-0006, ADR-0011, ADR-0012
 
 ## Context
@@ -74,3 +75,9 @@ scope unless the changed files are filtered first.
 - Follow-ups: investigate remaining survivors, expand mutation scope after the
   baseline stabilizes, and consider making the PR mutation check a required
   branch-protection check once it has proven stable.
+
+## Amendments
+
+- ADR-0017 (2026-12-22): the mutation scope globs were expanded to include all
+  component TypeScript under `src/components/**`; thresholds and the
+  diff-scoping mechanism remain unchanged.

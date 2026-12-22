@@ -46,6 +46,11 @@ description = "Run a full mutation test pass"
 depends = ["deps"]
 run = "pnpm run test:mutation:full"
 
+[tasks."ci:mutation:diff"]
+description = "Run mutation tests only for lines changed from a base ref"
+depends = ["deps"]
+run = "pnpm run test:mutation:diff"
+
 [tasks."lint:typos"]
 description = "Check spelling"
 run = "typos --config _typos.toml"

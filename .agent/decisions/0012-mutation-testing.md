@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-22
+- Amended by: ADR-0015
 - Related: ADR-0006, ADR-0011
 
 ## Context
@@ -60,3 +61,9 @@ gaps were closed.
   E2E, and CI caching as separate follow-ups.
 - Out of scope: blocking pull requests on mutation score, changing `ci-gates`,
   and mutating UI-only components outside the initial scope.
+
+## Amendments
+
+- ADR-0015 (2026-12-22): pull requests now run diff-scoped mutation testing on
+  changed lines, while scheduled/manual runs remain the full-scope pass.
+  Required branch-protection checks are unchanged.

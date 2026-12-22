@@ -21,7 +21,7 @@ the `ci-gates` non-container pipeline.
 | Explicit states | Every async path (idle, suggesting, loading, success, error) renders a specific, tested UI. |
 | Type-safe by default | Strict TypeScript; no `any`; explicit types for props, API responses, and state. |
 | Small focused changes | No unrelated refactoring; preserve behavior unless asked. |
-| Accessible and responsive | Labelled controls, keyboard-operable widgets, usable from 320 px. |
+| Accessible and responsive | Labelled controls, keyboard-operable widgets, 44 px touch targets, safe-area-aware layout, usable from 320 px. |
 | Real gates, not warnings | Blocking checks fail deterministically; never weaken a gate to make a build pass. |
 
 ## Scope (read before proposing any feature)
@@ -60,6 +60,7 @@ propose an amendment or a superseding ADR first.
 | 0013 | Automated WCAG 2.1 AA checks and cross-browser/mobile E2E |
 | 0014 | Cache Playwright browsers in the consumer E2E workflow |
 | 0015 | Diff-scoped mutation testing on pull requests |
+| 0016 | Responsive UI/UX baseline for v1 |
 | 0017 | Expand mutation testing to React components and close survivor gaps |
 
 ---
@@ -83,7 +84,7 @@ propose an amendment or a superseding ADR first.
 | Tool substrate | `mise` via a committed `bin/mise` wrapper (ADR-0006) |
 | CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E and mutation workflows (ADR-0011, ADR-0012, ADR-0015) |
 
-Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013, 0014, 0015.
+Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013, 0014, 0015, 0016.
 
 ---
 
@@ -191,9 +192,12 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 - **E2E (Playwright):** home renders; valid search shows lyrics; invalid search
   shows `No lyrics found`; suggestion dropdown prefills; suggestion error alert
   keeps direct search usable; recovery after error and manual retry; unsafe
-  image URLs are not rendered with intercepted HTTPS image fixtures; 320 px
-  layout has no horizontal scroll. Projects cover desktop Chromium, Firefox,
-  WebKit, mobile Chrome (`Pixel 7`), and mobile Safari (`iPhone 13`).
+  image URLs are not rendered with intercepted HTTPS image fixtures; the
+  responsive spec checks 320 px layouts have no horizontal scroll across idle,
+  suggestions, loading, success-with-metadata, suggestion-error, and retryable
+  error states, and that primary controls meet 44 px touch targets. Projects
+  cover desktop Chromium, Firefox, WebKit, mobile Chrome (`Pixel 7`), and
+  mobile Safari (`iPhone 13`) (ADR-0013, ADR-0016).
 - **Accessibility (axe-core in Playwright):** WCAG 2.1 AA tag scans
   (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) cover idle, open suggestions,
   suggestion error alert, loading, success with metadata, and retryable API
@@ -219,7 +223,8 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 94, functions 98, lines 95; per-glob floors for `src/utils/**`,
 `src/components/Query/**`, and `src/components/SearchBar/**`), `pnpm run build`,
 and `pnpm exec playwright test` must pass; Playwright runs across all five
-browser/mobile projects and includes axe accessibility scans (ADR-0013).
+browser/mobile projects and includes axe accessibility scans (ADR-0013) plus
+responsive state/touch-target checks (ADR-0016).
 `ci-gates` enforces coverage through `ci:test`; the consumer-owned `e2e`
 workflow runs Playwright in CI and caches browser binaries by lockfile/workflow
 hash while always installing system dependencies (ADR-0011, ADR-0013,
@@ -229,7 +234,7 @@ scheduled/manual runs use the full `ci:mutation` pass, while pull requests run
 Stryker thresholds (ADR-0012, ADR-0015).
 
 Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014,
-0015, 0017.
+0015, 0016, 0017.
 
 ---
 

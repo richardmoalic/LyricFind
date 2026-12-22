@@ -10,6 +10,8 @@ per-glob thresholds:
 - Cover small utility, Suggestion, and error-default gaps.
 - Add per-glob Vitest thresholds for `src/utils/**`,
   `src/components/Query/**`, and `src/components/SearchBar/**`.
+- Update `jsdom` to `^29.1.1` so `parse5` resolves to the fixed `8.1.1`
+  release required by the CI dependency scan.
 - Update the PRD/AGENTS gate documentation if the thresholds change.
 
 Out of scope:
@@ -24,6 +26,7 @@ Out of scope:
 - [x] Add SearchBar keyboard edge-case tests
 - [x] Add Query abort/payload tests and utility gaps
 - [x] Add per-glob coverage thresholds
+- [x] Update `jsdom` to remove the `parse5` HIGH advisory
 - [x] Update docs/task list
 - [x] Run all gates and workflow policy checks
 - [x] Commit and push branch
@@ -42,6 +45,7 @@ Out of scope:
 - `contract-check.sh` — passed (`ci:build`, `ci:test`)
 - `actionlint` on `ci.yml` and `e2e.yml` — passed
 - `git diff --check` — passed
+- Re-ran coverage/typecheck/lint after the `jsdom` update — passed
 
 ## Follow-ups
 
@@ -53,5 +57,6 @@ Out of scope:
 
 - Base: `main` at `33d34f7` (`ci: enforce coverage gate and add e2e workflow (#9)`)
 - Branch: `test/coverage-gaps`
-- Commits on branch: `test: close coverage gaps and raise thresholds`
+- Commits on branch: `test: close coverage gaps and raise thresholds`,
+  `security: update jsdom for parse5 advisory`
 - Status: implementation complete; all local gates green

@@ -37,6 +37,19 @@ complexity without meaningful benefit.
 5. Do not cache pnpm dependencies/stores, and do not change `ci-gates` or the
    mutation workflow.
 
+## Validation
+
+PR #13 measured both cache paths:
+
+- Cache-miss run: **2m08s** total; restore **1s**, system dependencies **46s**,
+  browser install **17s**, Playwright tests **41s**, cache save **6s**.
+- Cache-hit rerun: **1m53s** total; restore **9s**, system dependencies **47s**,
+  browser install skipped, Playwright tests **42s**.
+- The hit skipped 17s of browser installation at the cost of a 9s restore
+  (about 8s net), while always-run system dependencies and tests dominate the
+  job. Compared with the pre-cache 1m37s-1m59s baseline, job-level variance is
+  dominated by runner and apt timing; the cache benefit is modest but real.
+
 ## Rationale
 
 - The 48s browser setup is the largest single E2E step, so avoiding repeated
@@ -50,11 +63,12 @@ complexity without meaningful benefit.
 
 ## Consequences
 
-- Positive: cache hits skip browser downloads/install; cache misses behave like
-  the previous workflow and populate the cache for later runs.
+- Positive: cache hits skip browser downloads/install (17s) against a 9s
+  restore; cache misses behave like the previous workflow and populate the
+  cache for later runs.
 - Negative: cache storage adds a small workflow step and cache entries are
   invalidated whenever the lockfile or `e2e` workflow changes.
-- Follow-ups: measure hit/miss timings in PR #13, expand mutation scope, and
-  investigate remaining Stryker survivors.
-- Out of scope: caching pnpm stores, caching system packages, and changing
-  `ci-gates`.
+- Follow-ups: expand mutation scope, investigate remaining Stryker survivors,
+  and keep system dependency installation out of user caches.
+- Out of scope: caching pnpm stores, caching root-owned system packages, and
+  changing `ci-gates`.

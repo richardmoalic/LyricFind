@@ -23,7 +23,7 @@ Out of scope:
 - [x] Add pinned `actions/cache` step and split system deps/browser install
 - [x] Add ADR-0014 and update AGENTS.md, PRD, ADR index, and task list
 - [x] Validate workflow policy checks and local gates
-- [ ] Commit, open PR, and measure cache hit/miss timings
+- [x] Commit, open PR, and measure cache hit/miss timings
 
 ## Checks
 
@@ -37,6 +37,8 @@ Out of scope:
 - [x] `pin-lint.sh` / `remote-exec-lint.sh` / `contract-check.sh` — passed
 - [x] `./bin/mise run lint:typos` — passed
 - [x] `git diff --check` — passed
+- [x] PR #13 CI — cache-miss E2E passed (2m08s; browser install 17s, cache save
+  6s) and cache-hit rerun passed (1m53s; restore 9s, browser install skipped)
 
 ## Follow-ups
 
@@ -46,5 +48,6 @@ Out of scope:
 
 - Base: `main` at `1edd76b` (`test: automate accessibility and cross-browser e2e (#12)`)
 - Branch: `ci/playwright-browser-cache`
-- Commits on branch: pending
-- Status: implementation in progress
+- Commits on branch: `ci: cache Playwright browsers in e2e workflow`,
+  `docs: record Playwright cache timings`
+- Status: CI cache hit/miss validated, ready for review

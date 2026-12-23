@@ -294,8 +294,11 @@ MUTATION_BASE_REF=origin/main ./bin/mise run ci:mutation:diff
 - **Branch task list:** create `.agent/branches/<branch-slug>.md` when a branch
   is created (slashes become hyphens), with Scope, Tasks, Checks, Follow-ups,
   and History snapshot.
-- **Changes reach `main` through pull requests** once branch protection is
-  configured.
+- **Changes reach `main` through pull requests.** Branch protection enforces
+  PRs, linear history, signed commits, and required CI checks, but this solo
+  project does not require an approving-review count. Every PR (including
+  agent-authored changes) still requires explicit user review before merge;
+  agents leave PRs open and do not self-merge.
 
 ---
 
@@ -340,7 +343,8 @@ asked; explain important architectural decisions; add tests for new behavior;
 preserve accessibility; never weaken security or a gate to make a test pass.
 
 After implementation: run relevant tests and linting; report changed files;
-report tests executed and remaining limitations.
+report tests executed and remaining limitations; leave the PR open for
+explicit user review before merge (do not self-merge).
 
 If a requirement conflicts with a constraint, stop and explain the conflict
 rather than silently violating the architecture.

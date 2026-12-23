@@ -168,4 +168,13 @@ test.describe("responsive UI and UX", () => {
     await expect(retry).toBeVisible();
     await expectMinTouchTarget(retry);
   });
+
+  test("has no horizontal overflow below 320px on idle", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 300, height: 640 });
+    await mockSuccessfulRoutes(page);
+    await page.goto("/");
+    await expectNoHorizontalOverflow(page);
+  });
 });

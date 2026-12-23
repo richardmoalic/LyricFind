@@ -42,7 +42,8 @@ file-header-doc-block convention (ADR-0018):
 - [x] `MUTATION_BASE_REF=origin/main pnpm run test:mutation:diff` — passed:
   changed ranges contain 0 mutants (comments/JSDoc/type-only edits); initial
   147-test run succeeded and Stryker exited 0
-- [ ] CI checks on PR #21
+- [x] CI checks on PR #21 — quality, build, scan, secret-scan, e2e, mutation,
+  and Trivy passed
 
 ## Follow-ups
 
@@ -63,4 +64,6 @@ file-header-doc-block convention (ADR-0018):
   (0 mutants in changed ranges, 147-test initial run succeeded).
 - Implementation committed as `2a80b2b`; PR #21 opened at
   https://github.com/richardmoalic/LyricFind/pull/21 for explicit user review
-  (not merged, no release/tag); CI checks pending at hand-off.
+  (not merged, no release/tag).
+- PR #21 CI checks passed: `ci / quality`, `ci / build`, `ci / scan`,
+  `ci / secret-scan`, `e2e`, `mutation`, and Trivy.

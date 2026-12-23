@@ -1,8 +1,8 @@
 import {
   useState,
   type ChangeEvent,
-  type FormEvent,
   type KeyboardEvent,
+  type SubmitEvent,
 } from "react";
 import Suggestion from "@/components/Suggestion/Suggestion";
 import SuggestionError from "@/components/Suggestion/SuggestionError";
@@ -79,7 +79,7 @@ function SearchBar({ onSearch }: SearchBarProps) {
     setActiveField(null);
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const next = handleSearch(artist, song);

@@ -60,9 +60,9 @@ file-header-doc-block convention (ADR-0018):
   `docs/README.md`, ADR-0018, file headers, JSDoc, Props exports, and the
   header convention test.
 - Local docs/typecheck/lint/coverage/build/typos/Playwright checks pass
-  (2026-12-23); diff-scoped mutation check passes on commit `2a80b2b`
+  (2026-12-23); diff-scoped mutation check passes on commit `1b8edd8`
   (0 mutants in changed ranges, 147-test initial run succeeded).
-- Implementation committed as `2a80b2b`; PR #21 opened at
+- Implementation committed as `2a80b2b` plus enhancements `1b8edd8`; PR #21 opened at
   https://github.com/richardmoalic/LyricFind/pull/21 for explicit user review
   (not merged, no release/tag).
 - PR #21 CI checks passed: `ci / quality`, `ci / build`, `ci / scan`,

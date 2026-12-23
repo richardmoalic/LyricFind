@@ -19,14 +19,14 @@ file-header-doc-block convention (ADR-0018):
 
 ## Tasks
 
-- [ ] Add ADR-0018 and register it in the ADR index and `AGENTS.md`.
-- [ ] Configure TypeDoc (`typedoc.json`, `package.json`, lockfile, ignores).
-- [ ] Add the file-header-doc-block to all hand-authored TypeScript/TSX files
+- [x] Add ADR-0018 and register it in the ADR index and `AGENTS.md`.
+- [x] Configure TypeDoc (`typedoc.json`, `package.json`, lockfile, ignores).
+- [x] Add the file-header-doc-block to all hand-authored TypeScript/TSX files
   and enforce it with `tests/docs/fileHeaders.test.ts`.
-- [ ] Add JSDoc to exported APIs and export the six component Props interfaces.
-- [ ] Write `docs/README.md` covering generation and the header convention.
-- [ ] Validate TypeDoc, typecheck, lint, coverage, build, Playwright, typos, and
-      diff-scoped mutation checks; open a PR for explicit user review.
+- [x] Add JSDoc to exported APIs and export the six component Props interfaces.
+- [x] Write `docs/README.md` covering generation and the header convention.
+- [x] Validate TypeDoc, typecheck, lint, coverage, build, Playwright, typos, and
+  diff-scoped mutation checks; open a PR for explicit user review.
 
 ## Checks
 
@@ -39,8 +39,10 @@ file-header-doc-block convention (ADR-0018):
 - [x] `pnpm run build` — built in 595ms
 - [x] `pnpm exec playwright test` — 95 tests passed across five projects
 - [x] `typos --config _typos.toml`
-- [ ] `MUTATION_BASE_REF=origin/main pnpm run test:mutation:diff` (after commit)
-- [ ] CI checks on the pull request
+- [x] `MUTATION_BASE_REF=origin/main pnpm run test:mutation:diff` — passed:
+  changed ranges contain 0 mutants (comments/JSDoc/type-only edits); initial
+  147-test run succeeded and Stryker exited 0
+- [ ] CI checks on PR #21
 
 ## Follow-ups
 
@@ -57,4 +59,8 @@ file-header-doc-block convention (ADR-0018):
   `docs/README.md`, ADR-0018, file headers, JSDoc, Props exports, and the
   header convention test.
 - Local docs/typecheck/lint/coverage/build/typos/Playwright checks pass
-  (2026-12-23); mutation diff and PR CI pending at hand-off.
+  (2026-12-23); diff-scoped mutation check passes on commit `2a80b2b`
+  (0 mutants in changed ranges, 147-test initial run succeeded).
+- Implementation committed as `2a80b2b`; PR #21 opened at
+  https://github.com/richardmoalic/LyricFind/pull/21 for explicit user review
+  (not merged, no release/tag); CI checks pending at hand-off.

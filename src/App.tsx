@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: App.tsx
- * TYPE: React application shell
+ * TYPE: React component
  * PURPOSE: Owns active search state and composes the page header, search bar, and lyrics query.
  * DEPENDENCIES: @/components/Query/Query, @/components/SearchBar/SearchBar, @/types, @/utils/handleSearch, @tanstack/react-query, react
  * USE CASES: Submitting a valid search, applying suggestion metadata, and clearing stale errored queries before refetching.

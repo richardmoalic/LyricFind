@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: QueryBoundaryReset.test.tsx
- * TYPE: React component test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies the query error boundary resets when search inputs change and recovers after render failures.
  * DEPENDENCIES: @testing-library/react, @tanstack/react-query, vitest, @/components/Query/Query, ../testUtils
  * USE CASES: Regression coverage for error-boundary reset keys on new searches.

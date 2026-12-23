@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: types.ts
- * TYPE: Shared domain types
+ * TYPE: Type definitions
  * PURPOSE: Defines the search, track metadata, lyrics response, and suggestion contracts shared across the app.
  * DEPENDENCIES: none
  * USE CASES: Typing search submissions, `/v1` lyrics payloads, and `/suggest` suggestion metadata.

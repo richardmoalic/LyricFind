@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: Query.tsx
- * TYPE: React query result component
+ * TYPE: React component
  * PURPOSE: Fetches `/v1` lyrics by encoded artist and track, manages loading/success/error states, and renders track metadata.
  * DEPENDENCIES: @tanstack/react-query, @/components/LoadingAnimation/LoadingAnimation, @/components/ErrorFallback/ErrorFallback, @/components/Query/QueryErrorBoundary, @/types, @/utils/errors, @/utils/formatDuration, @/utils/imageUrl, @/components/Query/Query.module.css
  * USE CASES: Loading lyrics for a submitted search, retrying retryable failures, and rendering sanitized cover/artist images and duration.

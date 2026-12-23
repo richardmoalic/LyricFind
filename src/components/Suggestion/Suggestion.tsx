@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: Suggestion.tsx
- * TYPE: React suggestion list component
+ * TYPE: React component
  * PURPOSE: Renders a keyboard-accessible listbox of suggestion options with sanitized artwork and duration metadata.
  * DEPENDENCIES: @/types, @/utils/formatDuration, @/utils/imageUrl, @/components/Suggestion/Suggestion.module.css
  * USE CASES: Displaying `/suggest` matches, highlighting options, and selecting a suggestion.

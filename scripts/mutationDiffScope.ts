@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: mutationDiffScope.ts
- * TYPE: Mutation-testing CLI/script module
+ * TYPE: Tooling script
  * PURPOSE: Computes changed new-file line ranges from git diff, filters them to Stryker scope, and invokes diff-scoped mutation runs.
  * DEPENDENCIES: node:child_process, node:fs, node:os, node:path, node:url
  * USE CASES: Pull-request mutation workflow, base-ref parsing, range merging/formatting, and Stryker argument construction.

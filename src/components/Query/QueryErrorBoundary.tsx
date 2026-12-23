@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: QueryErrorBoundary.tsx
- * TYPE: React error boundary component
+ * TYPE: React component
  * PURPOSE: Catches lyrics query render errors and resets when search keys change.
  * DEPENDENCIES: react, react-error-boundary, @/components/ErrorFallback/ErrorFallback
  * USE CASES: Recovering from render failures during lyrics loading and retrying via the fallback action.

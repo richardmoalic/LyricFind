@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: handleSearch.test.ts
- * TYPE: Utility unit test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies trimming and rejection of empty or whitespace-only artist/song fields.
  * DEPENDENCIES: vitest, @/utils/handleSearch
  * USE CASES: Regression coverage for search input validation.

@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: accessibility.spec.ts
- * TYPE: Playwright accessibility test suite
+ * TYPE: Test suite
  * PURPOSE: Runs axe WCAG 2.1 AA scans across idle, suggestion, error, loading, success, and retryable error states.
  * DEPENDENCIES: @axe-core/playwright, @playwright/test
  * USE CASES: Cross-browser accessibility regression checks.

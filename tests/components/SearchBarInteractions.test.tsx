@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: SearchBarInteractions.test.tsx
- * TYPE: React component test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies keyboard navigation, Escape dismissal, suggestion error alerts, debounce, stale-response cancellation, and ARIA combobox behavior.
  * DEPENDENCIES: @testing-library/react, @testing-library/user-event, vitest, @/components/SearchBar/SearchBar, ../testUtils
  * USE CASES: Regression coverage for SearchBar interactions and accessibility semantics.

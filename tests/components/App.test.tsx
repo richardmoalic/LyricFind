@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: App.test.tsx
- * TYPE: React integration test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies end-to-end App search, suggestion prefill, loading/success/error states, retry, image safety, and invalid submits with mocked fetch.
  * DEPENDENCIES: @testing-library/react, @testing-library/user-event, vitest, @/App, ../testUtils
  * USE CASES: Regression coverage for the full search-to-lyrics user flow.

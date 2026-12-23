@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: formatDuration.ts
- * TYPE: Formatting utility module
+ * TYPE: Utility module
  * PURPOSE: Converts durations in seconds into minutes-and-seconds display strings.
  * DEPENDENCIES: none
  * USE CASES: Rendering track length metadata in result and suggestion views.

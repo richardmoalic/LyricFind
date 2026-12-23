@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: LoadingAnimation.test.tsx
- * TYPE: React component test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies the polite loading status and accessible loading text.
  * DEPENDENCIES: @testing-library/react, vitest, @/components/LoadingAnimation/LoadingAnimation
  * USE CASES: Regression coverage for the loading indicator.

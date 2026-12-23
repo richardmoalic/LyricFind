@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: QueryErrorBoundary.test.tsx
- * TYPE: React component test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies render-error fallback behavior and retry reset of the error boundary.
  * DEPENDENCIES: @testing-library/react, @testing-library/user-event, vitest, @/components/Query/QueryErrorBoundary
  * USE CASES: Regression coverage for QueryErrorBoundary fallback and recovery.

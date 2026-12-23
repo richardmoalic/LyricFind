@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: imageUrl.test.ts
- * TYPE: Utility unit test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies acceptance of HTTP(S) URLs and rejection of unsafe, malformed, or non-string image values.
  * DEPENDENCIES: vitest, @/utils/imageUrl
  * USE CASES: Regression coverage for image URL scheme validation.

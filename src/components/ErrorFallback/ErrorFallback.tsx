@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: ErrorFallback.tsx
- * TYPE: React error fallback component
+ * TYPE: React component
  * PURPOSE: Displays a user-facing error alert with an optional retry action.
  * DEPENDENCIES: @/components/ErrorFallback/ErrorFallback.module.css, @/utils/errors
  * USE CASES: Lyrics query failures and error-boundary fallbacks.

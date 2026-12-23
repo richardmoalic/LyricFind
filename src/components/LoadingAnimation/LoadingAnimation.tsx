@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: LoadingAnimation.tsx
- * TYPE: React loading indicator component
+ * TYPE: React component
  * PURPOSE: Announces a polite loading status while lyrics are being fetched.
  * DEPENDENCIES: @/components/LoadingAnimation/LoadingAnimation.module.css
  * USE CASES: Pending lyrics query state.

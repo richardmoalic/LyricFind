@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: testUtils.tsx
- * TYPE: Test helper module
+ * TYPE: Test suite
  * PURPOSE: Provides a retry-disabled QueryClient factory and a render helper wrapped in QueryClientProvider.
  * DEPENDENCIES: react, @tanstack/react-query, @testing-library/react
  * USE CASES: Isolating query state across component and hook tests.

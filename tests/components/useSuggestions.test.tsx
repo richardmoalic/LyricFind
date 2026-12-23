@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: useSuggestions.test.tsx
- * TYPE: React hook test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies debounce timing, query keys, stale times, cancellation, stale/aborted error filtering, and trim handling.
  * DEPENDENCIES: @tanstack/react-query, @testing-library/react, vitest, @/components/Suggestion/useSuggestions, ../testUtils
  * USE CASES: Regression coverage for suggestion request lifecycle and error state.

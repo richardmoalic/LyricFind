@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: suggestions.ts
- * TYPE: Suggestion API utility module
+ * TYPE: Utility module
  * PURPOSE: Fetches `/suggest` results, handles cancellation, and defensively parses Deezer-backed metadata.
  * DEPENDENCIES: @/types, @/utils/imageUrl, @/utils/errors
  * USE CASES: Debounced suggestion lookups, aborting stale requests, and validating untrusted suggestion payloads.

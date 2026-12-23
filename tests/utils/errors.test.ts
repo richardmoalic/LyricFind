@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: errors.test.ts
- * TYPE: Utility unit test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies status classification, error factories, retryability, abort detection, and user message extraction.
  * DEPENDENCIES: vitest, @/utils/errors
  * USE CASES: Regression coverage for centralized API error handling.

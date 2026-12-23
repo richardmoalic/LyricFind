@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: vite.config.ts
- * TYPE: Vite and Vitest configuration module
+ * TYPE: Configuration module
  * PURPOSE: Configures the React plugin, `@` source alias, jsdom tests, and strict coverage thresholds.
  * DEPENDENCIES: node:url, @vitejs/plugin-react, vitest/config
  * USE CASES: Development server, builds, and Vitest coverage runs.

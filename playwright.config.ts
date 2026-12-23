@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: playwright.config.ts
- * TYPE: Playwright configuration module
+ * TYPE: Configuration module
  * PURPOSE: Defines the local preview web server, trace/reporter settings, and five desktop/mobile browser projects.
  * DEPENDENCIES: @playwright/test
  * USE CASES: Running E2E, accessibility, and responsive specs locally and in CI.

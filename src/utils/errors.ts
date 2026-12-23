@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: errors.ts
- * TYPE: API error utility module
+ * TYPE: Utility module
  * PURPOSE: Classifies API failures, constructs typed `ApiError` instances, and maps unknown errors to user-facing text.
  * DEPENDENCIES: none (standard Error and AbortSignal types)
  * USE CASES: Classifying HTTP statuses, normalizing network/parse/abort failures, deciding retryability, and rendering safe messages.

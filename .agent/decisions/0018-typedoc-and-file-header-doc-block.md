@@ -79,15 +79,17 @@ Constraints:
 
    Required field semantics:
    - `NAME`: file basename with extension.
-   - `TYPE`: concise module category (component, utility, hook, test suite,
-     config, entry point, CLI script, etc.).
+   - `TYPE`: one of the controlled vocabulary values in `docs/README.md`
+     (`React component`, `React hook`, `Utility module`, `Type definitions`,
+     `Entry point`, `Test suite`, `Configuration module`, `Tooling script`).
    - `PURPOSE`: what the module owns, its key behavior, and important
      invariants.
    - `DEPENDENCIES`: internal/external modules and services, or `none`.
    - `USE CASES`: concrete flows/callers the module supports.
 
    Place the block before imports and keep it current when responsibilities or
-   dependencies change.
+   dependencies change. `tests/docs/fileHeaders.test.ts` verifies presence,
+   basename matching, TYPE vocabulary membership, and content quality.
 5. Require JSDoc on exported declarations in `src/` (types, interfaces,
    constants, classes, functions, hooks, and components), including property
    and Props field contracts and `@param`/`@returns`/`@throws` where relevant.

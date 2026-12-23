@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: imageUrl.ts
- * TYPE: Image URL validation utility module
+ * TYPE: Utility module
  * PURPOSE: Accepts only trimmed HTTP(S) image URLs and rejects unsafe or malformed schemes.
  * DEPENDENCIES: none
  * USE CASES: Sanitizing untrusted cover and artist image URLs before rendering.

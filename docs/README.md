@@ -72,17 +72,30 @@ Field rules:
 | Field | Content |
 |---|---|
 | `NAME` | File basename, including extension (for example `Query.tsx`). |
-| `TYPE` | Concise module category (for example `React component`, `Utility module`, `Test suite`, `Configuration module`). |
-| `PURPOSE` | What the module owns and any important invariants. |
-| `DEPENDENCIES` | Internal and external modules or services it relies on; use `none` when none. |
-| `USE CASES` | Concrete callers, flows, or behaviors the module exists to support. |
+| `TYPE` | One of the controlled vocabulary values below. |
+| `PURPOSE` | What the module owns, its key behavior, and important invariants. |
+| `DEPENDENCIES` | Internal and external modules and services, or `none`. |
+| `USE CASES` | Concrete flows/callers the module supports. |
+
+### Controlled TYPE vocabulary
+
+| TYPE value | Applies to |
+|---|---|
+| `React component` | React component modules in `src/components/`. |
+| `React hook` | Custom React hook modules in `src/components/`. |
+| `Utility module` | Pure utility/logic modules in `src/utils/`. |
+| `Type definitions` | Shared domain type declarations (`src/types.ts`). |
+| `Entry point` | Application entry point (`src/main.tsx`). |
+| `Test suite` | Vitest / Playwright test files under `tests/` / `playwright/`. |
+| `Configuration module` | Root configuration modules (`vite.config.ts`, `playwright.config.ts`). |
+| `Tooling script` | Repository tooling scripts (`scripts/mutationDiffScope.ts`). |
 
 Scope: all hand-authored `.ts`/`.tsx` files under `src/`, `scripts/`, `tests/`,
 and `playwright/`, plus root TypeScript configs (`vite.config.ts`,
 `playwright.config.ts`). `tests/docs/fileHeaders.test.ts` verifies every file
-starts with the complete block and matching basename; update the block whenever
-a module's responsibilities or dependencies change. Keep values factual and
-specific; avoid generic filler.
+starts with the complete block and matching basename, and that header content
+meets quality rules; update the block whenever a module's responsibilities or
+dependencies change.
 
 ## JSDoc for exported APIs
 

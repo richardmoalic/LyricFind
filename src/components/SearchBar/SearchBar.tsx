@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: SearchBar.tsx
- * TYPE: React search form component
+ * TYPE: React component
  * PURPOSE: Provides labelled artist/song inputs, debounced suggestions, keyboard navigation, and validated submission.
  * DEPENDENCIES: react, @/components/Suggestion/Suggestion, @/components/Suggestion/SuggestionError, @/components/Suggestion/useSuggestions, @/utils/handleSearch, @/types, @/components/SearchBar/SearchBar.module.css
  * USE CASES: Typing queries for suggestions, selecting a suggestion to prefill metadata, keyboard navigation, and submitting a lyrics search.

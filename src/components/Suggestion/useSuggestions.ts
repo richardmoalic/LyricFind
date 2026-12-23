@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: useSuggestions.ts
- * TYPE: React hook module
+ * TYPE: React hook
  * PURPOSE: Debounces suggestion terms and exposes TanStack Query suggestions with cancellation-safe error filtering.
  * DEPENDENCIES: react, @tanstack/react-query, @/utils/suggestions, @/utils/errors, @/types
  * USE CASES: Powering SearchBar suggestion discovery and hiding stale or aborted suggestion errors.

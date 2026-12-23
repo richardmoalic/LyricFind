@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: SuggestionError.tsx
- * TYPE: React suggestion error component
+ * TYPE: React component
  * PURPOSE: Renders a non-blocking alert for suggestion lookup failures.
  * DEPENDENCIES: @/components/Suggestion/Suggestion.module.css, @/utils/errors
  * USE CASES: Suggestion request failures while keeping direct search usable.

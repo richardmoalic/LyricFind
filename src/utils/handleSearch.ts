@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: handleSearch.ts
- * TYPE: Search validation utility module
+ * TYPE: Utility module
  * PURPOSE: Trims and validates artist and song inputs before a lyrics search is submitted.
  * DEPENDENCIES: @/types
  * USE CASES: Guarding form submission and normalizing valid search values.

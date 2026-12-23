@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: main.tsx
- * TYPE: React entry point
+ * TYPE: Entry point
  * PURPOSE: Mounts the React application with TanStack Query and development devtools into the root DOM element.
  * DEPENDENCIES: react, react-dom/client, @tanstack/react-query, @tanstack/react-query-devtools, @/App, @/index.css
  * USE CASES: Browser startup in development and production bundles.

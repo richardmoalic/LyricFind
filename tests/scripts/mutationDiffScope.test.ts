@@ -1,7 +1,7 @@
 /**
  * ==========================================================
  * NAME: mutationDiffScope.test.ts
- * TYPE: Script unit test suite
+ * TYPE: Test suite
  * PURPOSE: Verifies unified diff parsing, range merging, scope glob filtering, argument formatting, base-ref parsing, and Stryker arguments.
  * DEPENDENCIES: vitest, ../../scripts/mutationDiffScope
  * USE CASES: Regression coverage for diff-scoped mutation tooling.

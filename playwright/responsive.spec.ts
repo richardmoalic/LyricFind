@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: responsive.spec.ts
+ * TYPE: Playwright responsive test suite
+ * PURPOSE: Verifies 320px layouts avoid horizontal overflow and primary controls meet 44px touch targets across key states.
+ * DEPENDENCIES: @playwright/test
+ * USE CASES: Mobile and desktop responsive regression coverage.
+ * ==========================================================
+ */
 import {
   expect,
   test,

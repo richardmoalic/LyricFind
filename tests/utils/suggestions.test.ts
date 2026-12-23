@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: suggestions.test.ts
+ * TYPE: Utility unit test suite
+ * PURPOSE: Verifies Deezer-backed payload parsing, JSON validation, HTTP/network/abort error mapping, and URL encoding.
+ * DEPENDENCIES: vitest, @/utils/errors, @/utils/suggestions
+ * USE CASES: Regression coverage for suggestion fetching and defensive parsing.
+ * ==========================================================
+ */
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/utils/errors";
 import {

@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: formatDuration.test.ts
+ * TYPE: Utility unit test suite
+ * PURPOSE: Verifies duration formatting, flooring, and invalid-value handling.
+ * DEPENDENCIES: vitest, @/utils/formatDuration
+ * USE CASES: Regression coverage for track duration display text.
+ * ==========================================================
+ */
 import { describe, expect, it } from "vitest";
 import { formatDuration } from "@/utils/formatDuration";
 

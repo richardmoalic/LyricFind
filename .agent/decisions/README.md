@@ -32,3 +32,4 @@ decision: `NNNN-kebab-title.md`.
 | [0015](0015-diff-scoped-pr-mutation.md) | Run diff-scoped mutation testing on pull requests | Accepted |
 | [0016](0016-responsive-ui-ux.md) | Responsive UI/UX baseline for v1 | Accepted |
 | [0017](0017-expand-mutation-scope.md) | Expand mutation testing to React components and close survivor gaps | Accepted |
+| [0018](0018-typedoc-and-file-header-doc-block.md) | Introduce TypeDoc and standardized file-header-doc-block | Accepted |

@@ -62,6 +62,7 @@ propose an amendment or a superseding ADR first.
 | 0015 | Diff-scoped mutation testing on pull requests |
 | 0016 | Responsive UI/UX baseline for v1 |
 | 0017 | Expand mutation testing to React components and close survivor gaps |
+| 0018 | Introduce TypeDoc and the file-header-doc-block convention |
 
 ---
 
@@ -78,13 +79,14 @@ propose an amendment or a superseding ADR first.
 | Unit/component tests | Vitest + Testing Library + jest-dom |
 | E2E tests | Playwright across Chromium, Firefox, WebKit, Pixel 7, and iPhone 13 (ADR-0013) |
 | Accessibility tests | `@axe-core/playwright` WCAG 2.1 AA scans (ADR-0013) |
+| API docs | TypeDoc + JSDoc + file-header-doc-block (`pnpm run docs`, ADR-0018) |
 | Mutation tests | StrykerJS + `@stryker-mutator/vitest-runner` |
 | Package manager | pnpm 12 |
 | Lint | ESLint 9 flat config |
 | Tool substrate | `mise` via a committed `bin/mise` wrapper (ADR-0006) |
 | CI/CD | `ci-gates` non-container pipeline (ADR-0001) + consumer-owned E2E and mutation workflows (ADR-0011, ADR-0012, ADR-0015) |
 
-Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013, 0014, 0015, 0016.
+Related ADRs: 0001, 0002, 0006, 0011, 0012, 0013, 0014, 0015, 0016, 0018.
 
 ---
 
@@ -121,11 +123,14 @@ tests/                     # Vitest + Testing Library
 scripts/mutationDiffScope.ts # diff-scoped PR mutation ranges (ADR-0015)
 playwright/                # e2e + WCAG 2.1 AA specs (ADR-0013)
 docs/PRD.md                # product requirements and scope
+docs/README.md             # documentation guide: TypeDoc + file-header-doc-block (ADR-0018)
+docs/api/                  # generated TypeDoc HTML (ignored, ADR-0018)
+typedoc.json               # strict TypeDoc configuration (ADR-0018)
 .agent/decisions/          # ADRs (authoritative)
 .agent/branches/           # branch task lists and history snapshots
 ```
 
-Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010.
+Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0018.
 
 ---
 
@@ -152,8 +157,11 @@ These rules are mandatory.
 9. **Small, focused changes.** No unrelated refactoring; preserve behavior
    unless asked.
 10. **Never weaken tests or security to make a build pass.**
+11. **Document modules and public APIs.** Start every hand-authored
+    TypeScript/TSX file with the file-header-doc-block and add JSDoc to exported
+    APIs covered by TypeDoc (ADR-0018).
 
-Related ADRs: 0002, 0003, 0005, 0006, 0007, 0009.
+Related ADRs: 0002, 0003, 0005, 0006, 0007, 0009, 0018.
 
 ---
 
@@ -205,6 +213,10 @@ Every significant feature includes tests. Strategy: [`docs/PRD.md`](docs/PRD.md)
 - **Mutation scope script (Vitest):** `mutationDiffScope` diff hunk parsing
   (additions/replacements, deletion-only hunks, new files), range merging,
   scope glob/negation filtering, `--mutate` formatting, and base-ref parsing.
+- **Documentation convention (Vitest):** `tests/docs/fileHeaders.test.ts`
+  verifies every hand-authored TypeScript/TSX file starts with the complete
+  file-header-doc-block and matching basename; `pnpm run docs` builds TypeDoc
+  with `treatWarningsAsErrors` and undocumented-export validation (ADR-0018).
 - **Mutation (StrykerJS):** scheduled/manual runs mutate the full configured
   scope (`src/utils/**/*.ts`, `src/components/**/*.ts`, and
   `src/components/**/*.tsx`); pull requests run diff-scoped mutation for
@@ -234,7 +246,7 @@ scheduled/manual runs use the full `ci:mutation` pass, while pull requests run
 Stryker thresholds (ADR-0012, ADR-0015).
 
 Related ADRs: 0002, 0005, 0007, 0008, 0009, 0010, 0011, 0012, 0013, 0014,
-0015, 0016, 0017.
+0015, 0016, 0017, 0018.
 
 ---
 
@@ -247,6 +259,7 @@ pnpm install --frozen-lockfile
 pnpm run dev
 pnpm run build
 pnpm run lint
+pnpm run docs
 pnpm test -- --run
 pnpm run test:coverage -- --run
 pnpm run test:mutation
@@ -254,6 +267,10 @@ pnpm run test:mutation:full
 MUTATION_BASE_REF=origin/main pnpm run test:mutation:diff
 pnpm exec playwright test
 ```
+
+`pnpm run docs` writes ignored HTML to `docs/api/` and fails on TypeDoc
+warnings, unresolved references, or undocumented exported APIs; run it when
+changing exported declarations or JSDoc (ADR-0018).
 
 Local checks and hooks:
 
@@ -325,6 +342,7 @@ Before modifying a subsystem, read its relevant documentation.
 | Document | Purpose |
 |---|---|
 | [`docs/PRD.md`](docs/PRD.md) | Product scope: problem, goals/metrics, requirements, non-goals. |
+| [`docs/README.md`](docs/README.md) | Documentation guide: TypeDoc generation, file-header-doc-block, and JSDoc expectations. |
 | [`.agent/decisions/`](.agent/decisions/) | Authoritative ADRs (how and why). |
 | [`.agent/branches/`](.agent/branches/) | Branch-scoped task lists and history snapshots. |
 | `AGENTS.md` | This operating guide. |

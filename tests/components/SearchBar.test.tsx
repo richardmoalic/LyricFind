@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: SearchBar.test.tsx
+ * TYPE: React component test suite
+ * PURPOSE: Verifies labelled inputs, suggestion dropdown and prefill, metadata submission, invalid submits, and image handling.
+ * DEPENDENCIES: @testing-library/react, @testing-library/user-event, vitest, @/components/SearchBar/SearchBar, ../testUtils
+ * USE CASES: Regression coverage for SearchBar form behavior and suggestion selection.
+ * ==========================================================
+ */
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";

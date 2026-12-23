@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: suggestions.ts
+ * TYPE: Suggestion API utility module
+ * PURPOSE: Fetches `/suggest` results, handles cancellation, and defensively parses Deezer-backed metadata.
+ * DEPENDENCIES: @/types, @/utils/imageUrl, @/utils/errors
+ * USE CASES: Debounced suggestion lookups, aborting stale requests, and validating untrusted suggestion payloads.
+ * ==========================================================
+ */
 import type { Suggestion } from "@/types";
 import { sanitizeImageUrl } from "@/utils/imageUrl";
 import {
@@ -8,6 +17,7 @@ import {
   isAbortError,
 } from "@/utils/errors";
 
+/** Base URL for the Deezer-backed suggestion endpoint. */
 export const SUGGEST_API_URL = "https://api.lyrics.ovh/suggest/";
 const MAX_SUGGESTIONS = 10;
 
@@ -34,6 +44,12 @@ function objectValue(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>;
 }
 
+/**
+ * Defensively parses a `/suggest` JSON payload into at most ten suggestions.
+ *
+ * @param payload - Untrusted response payload from the suggestion endpoint.
+ * @returns Valid, sanitized suggestions; malformed entries are omitted.
+ */
 export function parseSuggestions(payload: unknown): Suggestion[] {
   const payloadObject = objectValue(payload);
   const data = payloadObject?.data;
@@ -86,6 +102,14 @@ function throwIfAborted(signal?: AbortSignal): void {
   }
 }
 
+/**
+ * Fetches suggestion metadata for a search term from the `/suggest` endpoint.
+ *
+ * @param term - Search term to encode in the request URL.
+ * @param signal - Optional abort signal used to cancel stale requests.
+ * @returns Parsed suggestions for the term.
+ * @throws An `ApiError` when the request is aborted, fails, or returns an invalid response.
+ */
 export async function fetchSuggestions(
   term: string,
   signal?: AbortSignal,

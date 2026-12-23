@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: ErrorFallback.test.tsx
+ * TYPE: React component test suite
+ * PURPOSE: Verifies error message rendering, generic fallback text, and optional retry action.
+ * DEPENDENCIES: @testing-library/react, @testing-library/user-event, vitest, @/components/ErrorFallback/ErrorFallback
+ * USE CASES: Regression coverage for ErrorFallback rendering and retry behavior.
+ * ==========================================================
+ */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";

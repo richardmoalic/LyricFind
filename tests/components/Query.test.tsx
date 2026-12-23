@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: Query.test.tsx
+ * TYPE: React component test suite
+ * PURPOSE: Verifies encoded `/v1` requests, loading/success/error states, metadata sanitization, retries, and cancellation.
+ * DEPENDENCIES: @testing-library/react, @testing-library/user-event, @tanstack/react-query, vitest, @/components/Query/Query, ../testUtils
+ * USE CASES: Regression coverage for Query fetching, rendering, and error classification.
+ * ==========================================================
+ */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";

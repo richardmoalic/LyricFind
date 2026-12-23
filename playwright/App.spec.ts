@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: App.spec.ts
+ * TYPE: Playwright end-to-end test suite
+ * PURPOSE: Verifies the home page, valid/invalid searches, suggestion prefill, error recovery, manual retry, and unsafe image blocking with mocked routes.
+ * DEPENDENCIES: @playwright/test
+ * USE CASES: Cross-browser regression coverage for core user flows.
+ * ==========================================================
+ */
 import { expect, test } from "@playwright/test";
 
 const lyrics = "It's close to midnight\nSomething evil's lurking in the dark";

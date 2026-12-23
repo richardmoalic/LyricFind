@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: SearchBar.tsx
+ * TYPE: React search form component
+ * PURPOSE: Provides labelled artist/song inputs, debounced suggestions, keyboard navigation, and validated submission.
+ * DEPENDENCIES: react, @/components/Suggestion/Suggestion, @/components/Suggestion/SuggestionError, @/components/Suggestion/useSuggestions, @/utils/handleSearch, @/types, @/components/SearchBar/SearchBar.module.css
+ * USE CASES: Typing queries for suggestions, selecting a suggestion to prefill metadata, keyboard navigation, and submitting a lyrics search.
+ * ==========================================================
+ */
 import {
   useState,
   type ChangeEvent,
@@ -16,7 +25,13 @@ import styles from "@/components/SearchBar/SearchBar.module.css";
 
 type ActiveField = "artist" | "song" | null;
 
-interface SearchBarProps {
+/**
+ * Props for the SearchBar component.
+ */
+export interface SearchBarProps {
+  /**
+   * Called with trimmed artist/song values and optional selected suggestion metadata.
+   */
   onSearch: (
     artist: string,
     song: string,
@@ -24,6 +39,9 @@ interface SearchBarProps {
   ) => void;
 }
 
+/**
+ * Renders the artist and song search form with debounced suggestions.
+ */
 function SearchBar({ onSearch }: SearchBarProps) {
   const [artist, setArtist] = useState("");
   const [song, setSong] = useState("");

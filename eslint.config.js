@@ -10,6 +10,7 @@ export default tseslint.config(
     ignores: [
       "dist",
       "coverage",
+      "docs/api",
       "node_modules",
       "playwright-report",
       "test-results",

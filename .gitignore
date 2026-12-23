@@ -11,6 +11,9 @@ dist/
 dist-ssr/
 *.local
 
+# Generated API documentation
+docs/api/
+
 # Test output and coverage
 coverage/
 .nyc_output/

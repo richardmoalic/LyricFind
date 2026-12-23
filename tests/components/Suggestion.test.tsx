@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: Suggestion.test.tsx
+ * TYPE: React component test suite
+ * PURPOSE: Verifies listbox options, highlighting, selection interactions, sanitized images, placeholders, and duration labels.
+ * DEPENDENCIES: @testing-library/react, vitest, @/components/Suggestion/Suggestion, @/types
+ * USE CASES: Regression coverage for Suggestion rendering and selection interactions.
+ * ==========================================================
+ */
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import Suggestion from "@/components/Suggestion/Suggestion";

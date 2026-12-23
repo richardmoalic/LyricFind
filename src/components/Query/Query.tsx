@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: Query.tsx
+ * TYPE: React query result component
+ * PURPOSE: Fetches `/v1` lyrics by encoded artist and track, manages loading/success/error states, and renders track metadata.
+ * DEPENDENCIES: @tanstack/react-query, @/components/LoadingAnimation/LoadingAnimation, @/components/ErrorFallback/ErrorFallback, @/components/Query/QueryErrorBoundary, @/types, @/utils/errors, @/utils/formatDuration, @/utils/imageUrl, @/components/Query/Query.module.css
+ * USE CASES: Loading lyrics for a submitted search, retrying retryable failures, and rendering sanitized cover/artist images and duration.
+ * ==========================================================
+ */
 import { useQuery } from "@tanstack/react-query";
 import LoadingAnimation from "@/components/LoadingAnimation/LoadingAnimation";
 import ErrorFallback from "@/components/ErrorFallback/ErrorFallback";
@@ -16,13 +25,22 @@ import { formatDuration } from "@/utils/formatDuration";
 import { sanitizeImageUrl } from "@/utils/imageUrl";
 import styles from "@/components/Query/Query.module.css";
 
+/** Base URL for the lyrics `/v1` endpoint. */
 export const LYRICS_API_URL = "https://api.lyrics.ovh/v1/";
 
-interface QueryProps {
+/**
+ * Props for the Query component.
+ */
+export interface QueryProps {
+  /** Artist name included in the lyrics lookup. */
   artistName: string;
+  /** Track title included in the lyrics lookup. */
   trackName: string;
+  /** Optional album cover URL from a selected suggestion. */
   cover?: string | null;
+  /** Optional artist image URL from a selected suggestion. */
   artistImage?: string | null;
+  /** Optional track length in seconds from a selected suggestion. */
   duration?: number | null;
 }
 
@@ -75,6 +93,9 @@ async function fetchLyrics(
   return { lyrics };
 }
 
+/**
+ * Fetches and renders lyrics for the selected artist and track.
+ */
 function Query({
   artistName,
   trackName,

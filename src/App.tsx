@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: App.tsx
+ * TYPE: React application shell
+ * PURPOSE: Owns active search state and composes the page header, search bar, and lyrics query.
+ * DEPENDENCIES: @/components/Query/Query, @/components/SearchBar/SearchBar, @/types, @/utils/handleSearch, @tanstack/react-query, react
+ * USE CASES: Submitting a valid search, applying suggestion metadata, and clearing stale errored queries before refetching.
+ * ==========================================================
+ */
 import Query from "@/components/Query/Query";
 import SearchBar from "@/components/SearchBar/SearchBar";
 import type { Search, TrackMetadata } from "@/types";
@@ -5,6 +14,9 @@ import { handleSearch } from "@/utils/handleSearch";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+/**
+ * Renders the LyricFind page and coordinates search selection with lyrics queries.
+ */
 function App() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState<Search | null>(null);

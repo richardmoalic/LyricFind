@@ -1,3 +1,12 @@
+/**
+ * ==========================================================
+ * NAME: QueryErrorBoundary.test.tsx
+ * TYPE: React component test suite
+ * PURPOSE: Verifies render-error fallback behavior and retry reset of the error boundary.
+ * DEPENDENCIES: @testing-library/react, @testing-library/user-event, vitest, @/components/Query/QueryErrorBoundary
+ * USE CASES: Regression coverage for QueryErrorBoundary fallback and recovery.
+ * ==========================================================
+ */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";

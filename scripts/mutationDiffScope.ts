@@ -1,19 +1,40 @@
+/**
+ * ==========================================================
+ * NAME: mutationDiffScope.ts
+ * TYPE: Mutation-testing CLI/script module
+ * PURPOSE: Computes changed new-file line ranges from git diff, filters them to Stryker scope, and invokes diff-scoped mutation runs.
+ * DEPENDENCIES: node:child_process, node:fs, node:os, node:path, node:url
+ * USE CASES: Pull-request mutation workflow, base-ref parsing, range merging/formatting, and Stryker argument construction.
+ * ==========================================================
+ */
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+/**
+ * Inclusive line range in a changed file.
+ */
 export interface LineRange {
+  /** First line number in the range. */
   start: number;
+  /** Last line number in the range. */
   end: number;
 }
 
+/** Map of repository-relative file paths to changed line ranges. */
 export type DiffLineRanges = Map<string, LineRange[]>;
 
 const BASE_REF_ENV = "MUTATION_BASE_REF";
 const HUNK_HEADER_PATTERN = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/;
 
+/**
+ * Extracts and merges changed new-file line ranges from unified git diff output.
+ *
+ * @param diffOutput - Output from `git diff --unified=0`.
+ * @returns Map of file paths to merged line ranges.
+ */
 export function parseDiffLineRanges(diffOutput: string): DiffLineRanges {
   const rangesByFile: DiffLineRanges = new Map();
   let currentFile: string | undefined;
@@ -63,6 +84,12 @@ export function parseDiffLineRanges(diffOutput: string): DiffLineRanges {
   return rangesByFile;
 }
 
+/**
+ * Sorts and merges overlapping or adjacent line ranges.
+ *
+ * @param ranges - Line ranges to merge.
+ * @returns New sorted, merged line ranges.
+ */
 export function mergeLineRanges(
   ranges: readonly LineRange[],
 ): LineRange[] {
@@ -83,6 +110,13 @@ export function mergeLineRanges(
   return merged;
 }
 
+/**
+ * Checks whether a file matches the ordered Stryker mutate patterns.
+ *
+ * @param filePath - Repository-relative file path.
+ * @param mutatePatterns - Include globs and `!` negated globs.
+ * @returns `true` when the file is included by the final matching pattern.
+ */
 export function isInMutationScope(
   filePath: string,
   mutatePatterns: readonly string[],
@@ -102,6 +136,13 @@ export function isInMutationScope(
 
 // Stryker's CLI --mutate replaces the configured mutate array, so filter
 // changed files against stryker.config.json before building the argument.
+/**
+ * Filters changed line ranges to files included in the mutation scope.
+ *
+ * @param changes - Diff line ranges keyed by file path.
+ * @param mutatePatterns - Include globs and `!` negated globs.
+ * @returns Ranges for in-scope files only, with ranges merged.
+ */
 export function filterDiffLineRangesToScope(
   changes: DiffLineRanges,
   mutatePatterns: readonly string[],
@@ -117,6 +158,12 @@ export function filterDiffLineRangesToScope(
   return scoped;
 }
 
+/**
+ * Formats changed ranges as a comma-separated Stryker `--mutate` argument.
+ *
+ * @param changes - Diff line ranges keyed by file path.
+ * @returns Stryker mutation range list, or an empty string when none changed.
+ */
 export function formatMutationRanges(changes: DiffLineRanges): string {
   return [...changes.entries()]
     .flatMap(([file, ranges]) =>
@@ -125,6 +172,14 @@ export function formatMutationRanges(changes: DiffLineRanges): string {
     .join(",");
 }
 
+/**
+ * Resolves the mutation base git ref from CLI arguments or `MUTATION_BASE_REF`.
+ *
+ * @param argv - CLI arguments after the script name.
+ * @param env - Environment variables to inspect.
+ * @returns The resolved base ref.
+ * @throws When the ref is missing or arguments are invalid.
+ */
 export function parseBaseRef(
   argv: readonly string[],
   env: NodeJS.ProcessEnv = process.env,
@@ -202,6 +257,13 @@ function readGitDiff(cwd: string, baseRef: string): string {
   );
 }
 
+/**
+ * Builds the `pnpm exec stryker` argument list for a diff-scoped run.
+ *
+ * @param mutateArgument - Formatted `--mutate` range argument.
+ * @param incrementalFile - Isolated incremental cache file path.
+ * @returns Argument list for spawning pnpm.
+ */
 export function buildStrykerArgs(
   mutateArgument: string,
   incrementalFile: string,

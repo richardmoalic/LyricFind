@@ -48,7 +48,7 @@ propose an amendment or a superseding ADR first.
 | 0001 | Adopt the `ci-gates` reusable CI/CD platform (non-container pipeline) |
 | 0002 | Reference implementation corrections and file mapping |
 | 0003 | Risk register |
-| 0004 | Open questions (working defaults recorded) |
+| 0004 | Open questions — closed (working defaults recorded) |
 | 0005 | Search-suggestion strategy — `/suggest` for discovery, `/v1` for lyrics |
 | 0006 | Tool versioning strategy — three layers, one source each |
 | 0007 | Centralized API error classification and cancellation-safe handling |

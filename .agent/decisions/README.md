@@ -18,7 +18,7 @@ decision: `NNNN-kebab-title.md`.
 | [0001](0001-ci-gates-adoption.md) | Adopt `ci-gates` reusable CI/CD platform | Accepted |
 | [0002](0002-reference-implementation-corrections.md) | Reference implementation corrections and file mapping | Accepted |
 | [0003](0003-risk-register.md) | Risk register | Accepted |
-| [0004](0004-open-questions.md) | Open questions | Open |
+| [0004](0004-open-questions.md) | Open questions | Accepted |
 | [0005](0005-search-suggestion-strategy.md) | Search-suggestion strategy — `/suggest` for discovery, `/v1` for lyrics | Accepted |
 | [0006](0006-tool-versioning-strategy.md) | Tool versioning strategy — three layers, one source each | Accepted |
 | [0007](0007-api-error-classification.md) | Centralized API error classification and cancellation-safe handling | Accepted |

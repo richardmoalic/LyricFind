@@ -5,8 +5,8 @@ types and JSDoc comments in `src/`.
 
 ```bash
 pnpm run docs
-# open docs/api/index.html
 ```
+Then open `docs/api/index.html`.
 
 Generated output lives in ignored `docs/api/` and is rebuilt on every docs run.
 It is not committed to Git.

@@ -18,8 +18,8 @@ reference in `docs/api/`.
 ```bash
 pnpm install --frozen-lockfile
 pnpm run docs
-# open docs/api/index.html
 ```
+Then open `docs/api/index.html`.
 
 Configuration lives in [`typedoc.json`](../typedoc.json):
 
@@ -38,20 +38,24 @@ Do not create a release or tag just to regenerate documentation.
 ## File-header-doc-block convention
 
 Every hand-authored TypeScript/TSX file must start with the standardized
-file-header-doc-block before its imports (ADR-0018). The canonical blueprint is:
+file-header-doc-block before its imports (ADR-0018). The canonical blueprint:
 
-```text
-# ==========================================================
-# NAME:
-# TYPE:
-# PURPOSE:
-# DEPENDENCIES:
-# USE CASES:
-# ==========================================================
+```ts
+/**
+ * ==========================================================
+ * NAME:
+ * TYPE:
+ * PURPOSE:
+ * DEPENDENCIES:
+ * USE CASES:
+ * ==========================================================
+ */
 ```
 
-In TypeScript files the same fields and separator lines are rendered as a block
-comment:
+In languages where `#` is a comment leader the same fields are rendered with
+`#` in place of ` * `; in TypeScript the ` * ` block comment form above is what
+appears at the top of each module. In TypeScript files the same fields and
+separator lines are rendered as a block comment:
 
 ```ts
 /**

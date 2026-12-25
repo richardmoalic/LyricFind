@@ -62,3 +62,7 @@ run = "gitleaks git --no-banner --redact"
 [tasks."commit:lint"]
 description = "Validate a commit message with cocogitto"
 run = "cog verify --file"
+
+[tasks."docs:structure-check"]
+description = "Validate Markdown/RST docs structure against docs-structure-schema.yaml"
+run = "bash scripts/docs-structure-check.sh"

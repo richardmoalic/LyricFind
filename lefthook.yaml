@@ -9,6 +9,9 @@ pre-commit:
       run: ./bin/mise run secret-scan -- --staged
     typos:
       run: ./bin/mise run lint:typos -- {staged_files}
+    docs-structure:
+      glob: "{*.md,**/*.md,*.rst,**/*.rst}"
+      run: ./bin/mise run docs:structure-check
 commit-msg:
   commands:
     cog-verify:
